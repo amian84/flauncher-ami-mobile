@@ -21,7 +21,7 @@ Play Store (`com.android.vending`), Settings (`com.android.settings`) and the MI
 - There is no default password. The first time the launcher settings are opened, it offers to create one. Until a password exists, nothing is locked. The password is stored only as a salted PBKDF2-SHA256 hash in the app's private storage. Changing it requires the current one.
 - Once a password is set, the launcher settings ask for it.
 - The lock also applies when a locked app is opened from somewhere else (another app, a notification, a link, recent apps). This needs the accessibility service **Ami Launcher Móvil: bloqueo parental**: enable it in Android Settings > Accessibility. It shows a full-screen password screen on top of the locked app; Back or "Volver al inicio" returns to the home screen.
-- After the right password, that app stays unlocked until it leaves the foreground or for 5 minutes.
+- After the right password, that app stays unlocked for the time configured in Settings > Control parental > Tiempo de desbloqueo (segundos): 0 to 86400 seconds, 300 by default. The time starts when the password is entered and leaving the app does not end it. When it expires, the accessibility service shows the lock screen again if the app is in the foreground. With 0, the password is asked every time the app is opened (the current visit stays unlocked until leaving it).
 - On MIUI, also allow autostart and disable battery optimization for the launcher (links in Control parental), otherwise the system may stop the accessibility service.
 
 ## Build

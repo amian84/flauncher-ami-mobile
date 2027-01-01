@@ -20,8 +20,10 @@ class ParentLockStatus {
   final bool ignoringBatteryOptimizations;
   final List<String> lockedPackages;
   final List<Map<String, String>> apps;
+  final int unlockSeconds;
 
   ParentLockStatus({
+    this.unlockSeconds = 300,
     required this.hasPassword,
     required this.accessibilityEnabled,
     required this.ignoringBatteryOptimizations,
@@ -34,6 +36,7 @@ class ParentLockStatus {
         accessibilityEnabled: map['accessibilityEnabled'] == true,
         ignoringBatteryOptimizations: map['ignoringBatteryOptimizations'] == true,
         lockedPackages: (map['lockedPackages'] as List<dynamic>? ?? []).map((e) => e.toString()).toList(),
+        unlockSeconds: map['unlockSeconds'] as int? ?? 300,
         apps: (map['apps'] as List<dynamic>? ?? [])
             .map((e) => {
                   'packageName': (e as Map<dynamic, dynamic>)['packageName'].toString(),
@@ -57,6 +60,17 @@ class ParentLock {
 
   static Future<void> setLockedPackages(List<String> packages) async =>
       await _channel.invokeMethod('setLockedPackages', packages);
+
+  static int? parseUnlockSeconds(String value) {
+    final text = value.trim();
+    if (!RegExp(r'^[0-9]+$').hasMatch(text)) return null;
+    final seconds = int.tryParse(text);
+    if (seconds == null || seconds < 0 || seconds > 86400) return null;
+    return seconds;
+  }
+
+  static Future<bool> setUnlockSeconds(int seconds) async =>
+      await _channel.invokeMethod('setUnlockSeconds', seconds) == true;
 
   static Future<void> openAccessibilitySettings() async => await _channel.invokeMethod('openAccessibilitySettings');
 

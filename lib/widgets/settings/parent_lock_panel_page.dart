@@ -10,6 +10,7 @@
 
 import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 class ParentLockPanelPage extends StatefulWidget {
   static const String routeName = "parent_lock_panel";
@@ -64,6 +65,16 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
                 : "Crea una contraseña para activar el bloqueo."),
             trailing: Icon(Icons.edit),
             onTap: () => _changePassword(status.hasPassword),
+          ),
+          ListTile(
+            dense: true,
+            leading: Icon(Icons.timer_outlined),
+            title: Text("Tiempo de desbloqueo (segundos)"),
+            subtitle: Text(status.unlockSeconds == 0
+                ? "0 segundos: pide la contraseña cada vez que se abre la aplicación."
+                : "${status.unlockSeconds} segundos desde que se introduce la contraseña."),
+            trailing: Icon(Icons.edit),
+            onTap: () => _changeUnlockSeconds(status.unlockSeconds),
           ),
           Divider(),
           ListTile(
@@ -126,6 +137,64 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
         ],
       ),
     );
+  }
+
+  Future<void> _changeUnlockSeconds(int current) async {
+    final controller = TextEditingController(text: current.toString());
+    String? error;
+    await showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) {
+          Future<void> save() async {
+            final seconds = ParentLock.parseUnlockSeconds(controller.text);
+            if (seconds == null) {
+              setDialogState(
+                  () => error = "Introduce un número entero entre 0 y 86400");
+              return;
+            }
+            final ok = await ParentLock.setUnlockSeconds(seconds);
+            if (!dialogContext.mounted) return;
+            if (!ok) {
+              setDialogState(() => error = "No se pudo guardar");
+              return;
+            }
+            Navigator.of(dialogContext).pop();
+          }
+
+          return AlertDialog(
+            title: Text("Tiempo de desbloqueo (segundos)"),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                      "Cada aplicación queda desbloqueada durante los segundos indicados desde que se introduce la contraseña, aunque salgas de ella. Con 0 se pide la contraseña cada vez que se abre."),
+                  TextField(
+                    controller: controller,
+                    autofocus: true,
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    maxLength: 5,
+                    decoration: InputDecoration(
+                        labelText: "Segundos (0-86400)", errorText: error),
+                    onSubmitted: (_) => save(),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                  onPressed: () => Navigator.of(dialogContext).pop(),
+                  child: Text("Cancelar")),
+              TextButton(onPressed: save, child: Text("Guardar")),
+            ],
+          );
+        },
+      ),
+    );
+    await _reload();
   }
 
   Future<void> _changePassword(bool hasPassword) async {

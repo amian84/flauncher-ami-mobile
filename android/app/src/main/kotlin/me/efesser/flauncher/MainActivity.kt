@@ -74,6 +74,16 @@ class MainActivity : FlutterActivity() {
                     ParentLockStore(this).setLockedPackages(packages)
                     result.success(true)
                 }
+                "setUnlockSeconds" -> {
+                    val value = call.arguments
+                    val seconds = when (value) {
+                        is Int -> value.toLong()
+                        is Long -> value
+                        else -> -1L
+                    }
+                    result.success(ParentLockStore.validUnlockSeconds(seconds) &&
+                        ParentLockStore(this).setUnlockSeconds(seconds.toInt()))
+                }
                 "openAccessibilitySettings" -> result.success(openSystemScreen(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
                 "openBatterySettings" -> result.success(requestIgnoreBatteryOptimizations())
                 "openAutostartSettings" -> result.success(openAutostartSettings())
@@ -175,7 +185,8 @@ class MainActivity : FlutterActivity() {
 
     private fun launchApp(packageName: String): Boolean {
         return try {
-        if (ParentLockStore(this).isLocked(packageName) && !LockGrace.allows(packageName)) {
+        val lockStore = ParentLockStore(this)
+        if (lockStore.isLocked(packageName) && !LockGrace.allowsLaunch(packageName, lockStore.unlockSeconds())) {
             startActivity(Intent(this, LockActivity::class.java)
                     .putExtra(LockActivity.EXTRA_PACKAGE, packageName)
                     .putExtra(LockActivity.EXTRA_LAUNCH_AFTER_UNLOCK, true)
@@ -217,7 +228,8 @@ class MainActivity : FlutterActivity() {
 
     private fun openSettings(): Boolean {
         return try {
-        if (ParentLockStore(this).isLocked("com.android.settings") && !LockGrace.allows("com.android.settings")) {
+        val lockStore = ParentLockStore(this)
+        if (lockStore.isLocked("com.android.settings") && !LockGrace.allowsLaunch("com.android.settings", lockStore.unlockSeconds())) {
             startActivity(Intent(this, LockActivity::class.java)
                     .putExtra(LockActivity.EXTRA_PACKAGE, "com.android.settings")
                     .putExtra(LockActivity.EXTRA_LAUNCH_AFTER_UNLOCK, true)
@@ -321,6 +333,7 @@ private fun MainActivity.parentLockStatus(): Map<String, Any?> {
         "accessibilityEnabled" to accessibilityEnabled,
         "ignoringBatteryOptimizations" to ignoringBattery,
         "lockedPackages" to store.lockedPackages().toList(),
+        "unlockSeconds" to store.unlockSeconds(),
         "apps" to apps.sortedBy { it.second.lowercase() }.map { mapOf("packageName" to it.first, "name" to it.second) },
     )
 }

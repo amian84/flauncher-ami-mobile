@@ -11,6 +11,7 @@
 package me.efesser.flauncher
 
 import android.content.Context
+import android.os.SystemClock
 import android.util.Base64
 import java.security.MessageDigest
 import java.security.SecureRandom
@@ -30,6 +31,7 @@ class ParentLockStore(context: Context) {
         private const val KEY_HASH = "hash"
         private const val KEY_ITERATIONS = "iterations"
         private const val KEY_LOCKED = "locked_packages"
+        private const val KEY_UNLOCK_SECONDS = "unlock_seconds"
         private const val ITERATIONS = 120_000
         private const val KEY_BITS = 256
 
@@ -44,7 +46,17 @@ class ParentLockStore(context: Context) {
         fun graceValid(unlockedPackage: String?, unlockedAt: Long, candidate: String?, now: Long, windowMs: Long): Boolean {
             if (unlockedPackage == null || candidate == null) return false
             if (unlockedPackage != candidate) return false
-            return now - unlockedAt in 0..windowMs
+            return now >= unlockedAt && now - unlockedAt < windowMs
+        }
+
+        const val DEFAULT_UNLOCK_SECONDS = 300
+        const val MAX_UNLOCK_SECONDS = 86400
+
+        fun validUnlockSeconds(value: Long): Boolean = value in 0L..MAX_UNLOCK_SECONDS.toLong()
+
+        fun remainingMs(unlockedAt: Long, now: Long, seconds: Int): Long {
+            if (seconds <= 0 || now < unlockedAt) return 0L
+            return (seconds * 1000L - (now - unlockedAt)).coerceAtLeast(0L)
         }
     }
 
@@ -67,6 +79,20 @@ class ParentLockStore(context: Context) {
         val iterations = prefs.getInt(KEY_ITERATIONS, ITERATIONS)
         val actual = derive(password, salt, iterations)
         return MessageDigest.isEqual(expected, actual)
+    }
+
+    fun unlockSeconds(): Int {
+        val value = prefs.getInt(KEY_UNLOCK_SECONDS, DEFAULT_UNLOCK_SECONDS)
+        return if (validUnlockSeconds(value.toLong())) value else DEFAULT_UNLOCK_SECONDS
+    }
+
+    fun setUnlockSeconds(seconds: Int): Boolean {
+        if (!validUnlockSeconds(seconds.toLong())) return false
+        if (seconds != unlockSeconds()) {
+            prefs.edit().putInt(KEY_UNLOCK_SECONDS, seconds).apply()
+            LockGrace.clearAll()
+        }
+        return true
     }
 
     fun lockedPackages(): Set<String> {
@@ -93,32 +119,56 @@ class ParentLockStore(context: Context) {
     }
 }
 
-/** In-memory grace window shared by the lock screen and the accessibility service. */
+/** In-memory grace windows shared by the lock screen and the accessibility service. */
 object LockGrace {
-    const val WINDOW_MS = 5 * 60 * 1000L
-
-    @Volatile
-    private var unlockedPackage: String? = null
-
-    @Volatile
-    private var unlockedAt: Long = 0
+    private class Grant(val at: Long, val seconds: Int)
+    private val grants = mutableMapOf<String, Grant>()
+    var onChanged: (() -> Unit)? = null
 
     @Synchronized
-    fun grant(packageName: String) {
-        unlockedPackage = packageName
-        unlockedAt = System.currentTimeMillis()
+    fun grant(packageName: String, seconds: Int) {
+        grants[packageName] = Grant(SystemClock.elapsedRealtime(), seconds)
+        onChanged?.invoke()
     }
 
     @Synchronized
-    fun clear() {
-        unlockedPackage = null
-        unlockedAt = 0
+    fun clearAll() {
+        grants.clear()
+        onChanged?.invoke()
     }
 
     @Synchronized
-    fun allows(packageName: String?): Boolean =
-        ParentLockStore.graceValid(unlockedPackage, unlockedAt, packageName, System.currentTimeMillis(), WINDOW_MS)
+    fun clear(packageName: String?) {
+        if (packageName != null && grants.remove(packageName) != null) onChanged?.invoke()
+    }
 
     @Synchronized
-    fun currentPackage(): String? = unlockedPackage
+    fun allows(packageName: String?): Boolean {
+        if (packageName == null) return false
+        val grant = grants[packageName] ?: return false
+        // Zero allows only the visit that was just authenticated.
+        if (grant.seconds == 0) return true
+        return ParentLockStore.graceValid(packageName, grant.at, packageName,
+            SystemClock.elapsedRealtime(), grant.seconds * 1000L)
+    }
+
+    /** Launching from the launcher always asks when the configured time is zero. */
+    @Synchronized
+    fun allowsLaunch(packageName: String?, configuredSeconds: Int): Boolean {
+        if (configuredSeconds == 0) return false
+        return allows(packageName)
+    }
+
+    @Synchronized
+    fun remaining(packageName: String?): Long? {
+        val grant = grants[packageName] ?: return null
+        if (grant.seconds == 0) return null
+        return ParentLockStore.remainingMs(grant.at, SystemClock.elapsedRealtime(), grant.seconds)
+    }
+
+    /** Ending a visit only affects zero-time unlocks; timed unlocks expire by time. */
+    @Synchronized
+    fun leaveTo(packageName: String?) {
+        grants.entries.removeAll { it.value.seconds == 0 && it.key != packageName }
+    }
 }

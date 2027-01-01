@@ -91,7 +91,7 @@ class LockActivity : Activity() {
 
         val tryUnlock = {
             if (store.verify(input.text?.toString())) {
-                lockedPackage?.let { LockGrace.grant(it) }
+                lockedPackage?.let { LockGrace.grant(it, store.unlockSeconds()) }
                 leaving = true
                 if (intent.getBooleanExtra(EXTRA_LAUNCH_AFTER_UNLOCK, false)) {
                     launchUnlocked()
@@ -138,7 +138,8 @@ class LockActivity : Activity() {
 
     private fun goHome() {
         leaving = true
-        LockGrace.clear()
+        val pkg = lockedPackage
+        if (!LockGrace.allows(pkg)) LockGrace.clear(pkg)
         val home = Intent(Intent.ACTION_MAIN)
             .addCategory(Intent.CATEGORY_HOME)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

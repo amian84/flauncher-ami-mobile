@@ -11,7 +11,10 @@
 package me.efesser.flauncher
 
 import android.accessibilityservice.AccessibilityService
+import android.content.BroadcastReceiver
+import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -28,21 +31,33 @@ class AppLockAccessibilityService : AccessibilityService() {
     private lateinit var store: ParentLockStore
     private var lastForeground: String? = null
     private var lastLockShownAt = 0L
+    private var lockVisible = false
+    private var receiverRegistered = false
 
-    private val relockCheck = object : Runnable {
-        override fun run() {
-            val current = lastForeground ?: return
-            if (store.isLocked(current) && !LockGrace.allows(current)) {
-                showLock(current)
-            } else if (LockGrace.currentPackage() != null) {
-                handler.postDelayed(this, 15_000)
-            }
+    private val relockCheck = Runnable { checkForeground() }
+
+    private val screenReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            checkForeground()
         }
     }
 
     override fun onServiceConnected() {
         super.onServiceConnected()
         store = ParentLockStore(this)
+        LockGrace.onChanged = {
+            handler.post {
+                checkForeground()
+            }
+        }
+        if (!receiverRegistered) {
+            val filter = IntentFilter().apply {
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_USER_PRESENT)
+            }
+            registerReceiver(screenReceiver, filter)
+            receiverRegistered = true
+        }
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
@@ -50,33 +65,49 @@ class AppLockAccessibilityService : AccessibilityService() {
         if (!::store.isInitialized) store = ParentLockStore(this)
         val pkg = event.packageName?.toString() ?: return
         if (pkg == packageName) {
-            // Our own windows: the lock screen itself, or the launcher (which ends the grace window).
             val cls = event.className?.toString() ?: ""
-            if (!cls.endsWith("LockActivity") && cls.endsWith("MainActivity")) {
+            if (cls.endsWith("MainActivity")) {
                 lastForeground = pkg
-                LockGrace.clear()
+                lockVisible = false
+                LockGrace.leaveTo(pkg)
+                handler.removeCallbacks(relockCheck)
             }
             return
         }
         if (isTransient(pkg)) return
 
+        val changed = lastForeground != pkg
         lastForeground = pkg
-        val unlocked = LockGrace.currentPackage()
-        if (unlocked != null && unlocked != pkg) {
-            // The unlocked app left the foreground.
-            LockGrace.clear()
+        if (changed) lockVisible = false
+        LockGrace.leaveTo(pkg)
+        checkForeground(afterChange = true)
+    }
+
+    private fun checkForeground(afterChange: Boolean = false) {
+        if (!::store.isInitialized) return
+        handler.removeCallbacks(relockCheck)
+        val current = lastForeground ?: return
+        if (!store.isLocked(current)) return
+        if (LockGrace.allows(current)) {
+            lockVisible = false
+            val remaining = LockGrace.remaining(current)
+            if (remaining != null) {
+                handler.postDelayed(relockCheck, remaining.coerceAtLeast(1L))
+            }
+            return
         }
-        if (store.isLocked(pkg) && !LockGrace.allows(pkg)) {
-            showLock(pkg)
-        } else if (store.isLocked(pkg)) {
-            handler.removeCallbacks(relockCheck)
-            handler.postDelayed(relockCheck, 15_000)
+        if (!lockVisible || afterChange) {
+            showLock(current)
         }
     }
 
     private fun showLock(pkg: String) {
         val now = SystemClock.elapsedRealtime()
-        if (now - lastLockShownAt < 700) return
+        val sinceLast = now - lastLockShownAt
+        if (lastLockShownAt != 0L && sinceLast < 700) {
+            if (!lockVisible) handler.postDelayed(relockCheck, 700 - sinceLast)
+            return
+        }
         lastLockShownAt = now
         Log.i("FLauncherAmi", "Locked app in foreground: $pkg")
         val intent = Intent(this, LockActivity::class.java)
@@ -84,6 +115,7 @@ class AppLockAccessibilityService : AccessibilityService() {
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS or Intent.FLAG_ACTIVITY_NO_ANIMATION)
         try {
             startActivity(intent)
+            lockVisible = true
         } catch (e: Exception) {
             Log.w("FLauncherAmi", "Could not show lock screen", e)
         }
@@ -100,7 +132,12 @@ class AppLockAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
-        handler.removeCallbacks(relockCheck)
+        handler.removeCallbacksAndMessages(null)
+        LockGrace.onChanged = null
+        if (receiverRegistered) {
+            unregisterReceiver(screenReceiver)
+            receiverRegistered = false
+        }
         super.onDestroy()
     }
 }
