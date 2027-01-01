@@ -28,6 +28,10 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:flauncher/l10n/localization.dart';
+import 'package:flauncher/widgets/home_button_listener.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+
 import 'database.dart';
 import 'flauncher.dart';
 import 'flauncher_channel.dart';
@@ -72,7 +76,18 @@ class FLauncherApp extends StatelessWidget {
               update: (_, settingsService, wallpaperService) => wallpaperService!..settingsService = settingsService),
           Provider<TickerModel>(create: (context) => TickerModel(null))
         ],
-        child: MaterialApp(
+        child: Consumer<SettingsService>(
+          builder: (context, settingsService, _) => MaterialApp(
+          locale: settingsService.language == "system" ? null : Locale(settingsService.language),
+          supportedLocales: const [Locale("es"), Locale("en")],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            GlobalMaterialLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+          ],
+          localeListResolutionCallback: (locales, supportedLocales) =>
+              Locale(resolveLauncherLanguage(settingsService.language, locales)),
           shortcuts: {
             ...WidgetsApp.defaultShortcuts,
             SingleActivator(LogicalKeyboardKey.select): ActivateIntent(),
@@ -85,7 +100,7 @@ class FLauncherApp extends StatelessWidget {
             ...WidgetsApp.defaultActions,
             DirectionalFocusIntent: SoundFeedbackDirectionalFocusAction(context),
           },
-          title: 'FLauncher Ami',
+          title: 'Ami Launcher Móvil',
           theme: ThemeData(
             brightness: Brightness.dark,
             primarySwatch: _swatch,
@@ -114,13 +129,11 @@ class FLauncherApp extends StatelessWidget {
             builder: (context) => WillPopScope(
               onWillPop: () async {
                 final shouldPop = await shouldPopScope(context);
-                if (!shouldPop) {
-                  context.read<AppsService>().startAmbientMode();
-                }
                 return shouldPop;
               },
-              child: Actions(actions: {BackIntent: BackAction(context, systemNavigator: true)}, child: FLauncher()),
+              child: Actions(actions: {BackIntent: BackAction(context, systemNavigator: true)}, child: HomeButtonListener(child: FLauncher())),
             ),
+          ),
           ),
         ),
       );

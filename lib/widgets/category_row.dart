@@ -21,9 +21,10 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/app_card.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
-import 'package:flauncher/widgets/settings/settings_panel.dart';
+import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class CategoryRow extends StatelessWidget {
   final Category category;
@@ -41,7 +42,7 @@ class CategoryRow extends StatelessWidget {
         children: [
           Padding(
             padding: EdgeInsets.only(left: 16, bottom: 8),
-            child: Text(category.name,
+            child: Text(context.categoryName(category),
                 style: Theme.of(context)
                     .textTheme
                     .titleLarge!
@@ -94,15 +95,12 @@ class CategoryRow extends StatelessWidget {
                   clipBehavior: Clip.antiAlias,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                   child: InkWell(
-                    onTap: () => showDialog(
-                      context: context,
-                      builder: (_) => SettingsPanel(initialRoute: CategoriesPanelPage.routeName),
-                    ),
+                    onTap: () => openLauncherSettings(context, initialRoute: CategoriesPanelPage.routeName),
                     child: Padding(
                       padding: EdgeInsets.all(8),
                       child: Center(
                         child: Text(
-                          "This category is empty.",
+                          context.l10n.emptyCategory,
                           textAlign: TextAlign.center,
                         ),
                       ),

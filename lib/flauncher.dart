@@ -24,11 +24,10 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/apps_grid.dart';
-import 'package:flauncher/widgets/category_row.dart';
-import 'package:flauncher/widgets/settings/settings_panel.dart';
-import 'package:flauncher/widgets/time_widget.dart';
+import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class FLauncher extends StatelessWidget {
   @override
@@ -42,13 +41,17 @@ class FLauncher extends StatelessWidget {
             Scaffold(
               backgroundColor: Colors.transparent,
               appBar: _appBar(context),
-              body: Padding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 0),
+              body: GestureDetector(
+                behavior: HitTestBehavior.translucent,
+                onLongPress: () => openLauncherSettings(context),
+                child: Padding(
+                padding: EdgeInsets.fromLTRB(8, 0, 8, 0),
                 child: Consumer<AppsService>(
                   builder: (context, appsService, _) => appsService.initialized
                       ? SingleChildScrollView(child: _categories(appsService.categoriesWithApps))
                       : _emptyState(context),
                 ),
+              ),
               ),
             ),
           ],
@@ -57,56 +60,26 @@ class FLauncher extends StatelessWidget {
 
   Widget _categories(List<CategoryWithApps> categoriesWithApps) => Column(
         children: categoriesWithApps.map((categoryWithApps) {
-          switch (categoryWithApps.category.type) {
-            case CategoryType.row:
-              return Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: CategoryRow(
-                    key: Key(categoryWithApps.category.id.toString()),
-                    category: categoryWithApps.category,
-                    applications: categoryWithApps.applications),
-              );
-            case CategoryType.grid:
-              return Padding(
-                padding: EdgeInsets.symmetric(vertical: 8),
-                child: AppsGrid(
-                    key: Key(categoryWithApps.category.id.toString()),
-                    category: categoryWithApps.category,
-                    applications: categoryWithApps.applications),
-              );
-          }
+          // Portrait phone layout: every category is a vertical section with a grid of large icons.
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: 8),
+            child: AppsGrid(
+                key: Key(categoryWithApps.category.id.toString()),
+                category: categoryWithApps.category,
+                applications: categoryWithApps.applications),
+          );
         }).toList(),
       );
 
   AppBar _appBar(BuildContext context) => AppBar(
+        toolbarHeight: 44,
         actions: [
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              Positioned(
-                left: 2.0,
-                top: 18.0,
-                child: ImageFiltered(
-                  imageFilter: ImageFilter.blur(sigmaX: 2, sigmaY: 2, tileMode: TileMode.decal),
-                  child: Icon(Icons.settings_outlined, color: Colors.black54),
-                ),
-              ),
-              IconButton(
-                padding: EdgeInsets.all(2),
-                constraints: BoxConstraints(),
-                splashRadius: 20,
-                icon: Icon(Icons.settings_outlined),
-                onPressed: () => showDialog(context: context, builder: (_) => SettingsPanel()),
-              ),
-            ],
+          IconButton(
+            tooltip: context.l10n.settings,
+            icon: Icon(Icons.settings_outlined, color: Colors.white70),
+            onPressed: () => openLauncherSettings(context),
           ),
-          Padding(
-            padding: EdgeInsets.only(left: 16, right: 32),
-            child: Align(
-              alignment: Alignment.center,
-              child: TimeWidget(),
-            ),
-          ),
+          SizedBox(width: 4),
         ],
       );
 
@@ -126,7 +99,7 @@ class FLauncher extends StatelessWidget {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text("Loading...", style: Theme.of(context).textTheme.titleLarge),
+            Text(context.l10n.loading, style: Theme.of(context).textTheme.titleLarge),
           ],
         ),
       );

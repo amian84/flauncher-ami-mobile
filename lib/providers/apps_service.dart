@@ -48,28 +48,34 @@ class AppsService extends ChangeNotifier {
 
   Future<void> _init() async {
     await _refreshState(shouldNotifyListeners: false);
-    if (_database.wasCreated) {
-      await _initDefaultCategories();
-    }
+    await _database.normalizeCategories(createDefault: _database.wasCreated);
+    await _reloadCategories();
     _fLauncherChannel.addAppsChangedListener((event) async {
-      switch (event["action"]) {
-        case "PACKAGE_ADDED":
-        case "PACKAGE_CHANGED":
-          await _database.persistApps([_buildAppCompanion(event["activitiyInfo"])]);
-          break;
-        case "PACKAGES_AVAILABLE":
-          await _database.persistApps((event["activitiesInfo"] as List<dynamic>).map(_buildAppCompanion).toList());
-          break;
-        case "PACKAGE_REMOVED":
-          await _database.deleteApps([event["packageName"]]);
-          break;
-      }
-      _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
-      _applications = await _database.listApplications();
+      await _database.transaction(() async {
+        switch (event["action"]) {
+          case "PACKAGE_ADDED":
+          case "PACKAGE_CHANGED":
+            await _database.persistApps([_buildAppCompanion(event["activitiyInfo"])]);
+            break;
+          case "PACKAGES_AVAILABLE":
+            await _database.persistApps((event["activitiesInfo"] as List<dynamic>).map(_buildAppCompanion).toList());
+            break;
+          case "PACKAGE_REMOVED":
+            await _database.deleteApps([event["packageName"]]);
+            break;
+        }
+        await _database.normalizeCategories();
+      });
+      await _reloadCategories();
       notifyListeners();
     });
     _initialized = true;
     notifyListeners();
+  }
+
+  Future<void> _reloadCategories() async {
+    _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
+    _applications = await _database.listApplications();
   }
 
   AppsCompanion _buildAppCompanion(dynamic data) => AppsCompanion(
@@ -81,40 +87,6 @@ class AppsService extends ChangeNotifier {
         hidden: Value.absent(),
         sideloaded: Value(data["sideloaded"]),
       );
-
-  Future<void> _initDefaultCategories() => _database.transaction(() async {
-        final tvApplications = _applications.where((element) => element.sideloaded == false);
-        final nonTvApplications = _applications.where((element) => element.sideloaded == true);
-        if (tvApplications.isNotEmpty) {
-          await addCategory("TV Applications", shouldNotifyListeners: false);
-          final tvAppsCategory =
-              _categoriesWithApps.map((e) => e.category).firstWhere((element) => element.name == "TV Applications");
-          await setCategoryType(
-            tvAppsCategory,
-            CategoryType.grid,
-            shouldNotifyListeners: false,
-          );
-          for (final app in tvApplications) {
-            await addToCategory(app, tvAppsCategory, shouldNotifyListeners: false);
-          }
-        }
-        if (nonTvApplications.isNotEmpty) {
-          await addCategory(
-            "Non-TV Applications",
-            shouldNotifyListeners: false,
-          );
-          final nonTvAppsCategory =
-              _categoriesWithApps.map((e) => e.category).firstWhere((element) => element.name == "Non-TV Applications");
-          for (final app in nonTvApplications) {
-            await addToCategory(
-              app,
-              nonTvAppsCategory,
-              shouldNotifyListeners: false,
-            );
-          }
-        }
-        _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
-      });
 
   Future<void> _refreshState({bool shouldNotifyListeners = true}) async {
     await _database.transaction(() async {
@@ -156,14 +128,7 @@ class AppsService extends ChangeNotifier {
   Future<void> startAmbientMode() => _fLauncherChannel.startAmbientMode();
 
   Future<void> addToCategory(App app, Category category, {bool shouldNotifyListeners = true}) async {
-    int index = await _database.nextAppCategoryOrder(category.id) ?? 0;
-    await _database.insertAppsCategories([
-      AppsCategoriesCompanion.insert(
-        categoryId: category.id,
-        appPackageName: app.packageName,
-        order: index,
-      )
-    ]);
+    await _database.moveAppToCategory(app.packageName, category.id);
     _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
     if (shouldNotifyListeners) {
       notifyListeners();
@@ -171,7 +136,10 @@ class AppsService extends ChangeNotifier {
   }
 
   Future<void> removeFromCategory(App app, Category category) async {
-    await _database.deleteAppCategory(category.id, app.packageName);
+    await _database.transaction(() async {
+      await _database.deleteAppCategory(category.id, app.packageName);
+      await _database.normalizeCategories();
+    });
     _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
     notifyListeners();
   }
@@ -219,7 +187,10 @@ class AppsService extends ChangeNotifier {
   }
 
   Future<void> deleteCategory(Category category) async {
-    await _database.deleteCategory(category.id);
+    await _database.transaction(() async {
+      await _database.deleteCategory(category.id);
+      await _database.normalizeCategories(createDefault: category.name == "Apps");
+    });
     _categoriesWithApps = await _database.listCategoriesWithVisibleApps();
     notifyListeners();
   }

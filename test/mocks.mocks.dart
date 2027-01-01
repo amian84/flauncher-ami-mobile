@@ -813,6 +813,20 @@ class MockSettingsService extends _i1.Mock implements _i10.SettingsService {
         returnValue: false,
       ) as bool);
   @override
+  String get language => (super.noSuchMethod(
+        Invocation.getter(#language),
+        returnValue: '',
+      ) as String);
+  @override
+  _i8.Future<void> setLanguage(String? value) => (super.noSuchMethod(
+        Invocation.method(
+          #setLanguage,
+          [value],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+  @override
   bool get unsplashEnabled => (super.noSuchMethod(
         Invocation.getter(#unsplashEnabled),
         returnValue: false,
@@ -949,6 +963,20 @@ class MockUnsplashService extends _i1.Mock implements _i3.UnsplashService {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockFLauncherDatabase extends _i1.Mock implements _i5.FLauncherDatabase {
+  @override
+  _i8.Future<void> normalizeCategories({bool? createDefault = false}) => (super.noSuchMethod(
+        Invocation.method(#normalizeCategories, [], {#createDefault: createDefault}),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+
+  @override
+  _i8.Future<void> moveAppToCategory(String? packageName, int? categoryId) => (super.noSuchMethod(
+        Invocation.method(#moveAppToCategory, [packageName, categoryId]),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+
   MockFLauncherDatabase() {
     _i1.throwOnMissingStub(this);
   }

@@ -77,6 +77,7 @@ void main() {
       ]),
     ]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -84,9 +85,9 @@ void main() {
 
     expect(find.text("Applications"), findsOneWidget);
     expect(find.text("Favorites"), findsOneWidget);
-    expect(find.byType(AppsGrid), findsOneWidget);
+    expect(find.byType(AppsGrid), findsNWidgets(2));
     expect(find.byKey(Key("${applicationsCategory.id}-me.efesser.flauncher.2")), findsOneWidget);
-    expect(find.byType(CategoryRow), findsOneWidget);
+    expect(find.byType(CategoryRow), findsNothing);
     expect(find.byKey(Key("${favoritesCategory.id}-me.efesser.flauncher.1")), findsOneWidget);
     expect(tester.widget(find.byKey(Key("background"))), isA<Container>());
   });
@@ -105,13 +106,14 @@ void main() {
       CategoryWithApps(favoritesCategory, []),
     ]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
 
     await _pumpWidgetWithProviders(tester, wallpaperService, appsService, settingsService);
 
     expect(find.text("Applications"), findsOneWidget);
     expect(find.text("Favorites"), findsOneWidget);
-    expect(find.byType(CategoryRow), findsOneWidget);
-    expect(find.byType(AppsGrid), findsOneWidget);
+    expect(find.byType(CategoryRow), findsNothing);
+    expect(find.byType(AppsGrid), findsNWidgets(2));
     expect(find.text("This category is empty."), findsNWidgets(2));
   });
 
@@ -124,6 +126,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(kTransparentImage);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
 
     await _pumpWidgetWithProviders(tester, wallpaperService, appsService, settingsService);
 
@@ -139,6 +142,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
 
     await _pumpWidgetWithProviders(tester, wallpaperService, appsService, settingsService);
 
@@ -157,6 +161,7 @@ void main() {
       CategoryWithApps(fakeCategory(name: "Applications", order: 1), []),
     ]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
     await _pumpWidgetWithProviders(tester, wallpaperService, appsService, settingsService);
@@ -178,6 +183,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
     final app = fakeApp(
@@ -207,6 +213,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
     final applicationsCategory = fakeCategory(name: "Applications", order: 1);
@@ -238,6 +245,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
     final applicationsCategory = fakeCategory(name: "Applications", order: 1, type: CategoryType.grid);
@@ -284,6 +292,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
     final applicationsCategory = fakeCategory(name: "Applications", order: 1, type: CategoryType.row);
@@ -332,6 +341,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -445,6 +455,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -570,6 +581,7 @@ void main() {
     when(wallpaperService.wallpaperBytes).thenReturn(null);
     when(wallpaperService.gradient).thenReturn(FLauncherGradients.greatWhale);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 

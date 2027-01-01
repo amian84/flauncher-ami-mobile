@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Ami Launcher Móvil</string>
+    <string name="app_lock_service_label">Ami Launcher Móvil: parental lock</string>
+    <string name="app_lock_service_description">Detects when an application blocked by parental control (Play Store, Settings) is opened and asks for the parent password.</string>
+    <string name="lock_title">🔒 Parent area</string>
+    <string name="lock_subtitle">This application is locked. Enter the parent password.</string>
+    <string name="lock_password">Password</string>
+    <string name="lock_unlock">Unlock</string>
+    <string name="lock_home">Back to home</string>
+    <string name="lock_wrong_password">Incorrect password</string>
+</resources>

@@ -24,6 +24,8 @@ const _appHighlightAnimationEnabledKey = "app_highlight_animation_enabled";
 const _closeOtherAppsBeforeLaunchKey = "close_other_apps_before_launch";
 const _gradientUuidKey = "gradient_uuid";
 const _unsplashAuthorKey = "unsplash_author";
+// Read by the native Android lock screen too (FlutterSharedPreferences: flutter.language).
+const _languageKey = "language";
 
 class SettingsService extends ChangeNotifier {
   final SharedPreferences _sharedPreferences;
@@ -36,11 +38,24 @@ class SettingsService extends ChangeNotifier {
 
   String? get gradientUuid => _sharedPreferences.getString(_gradientUuidKey);
 
+  String get language {
+    final value = _sharedPreferences.getString(_languageKey);
+    return value == "es" || value == "en" ? value! : "system";
+  }
+
   bool get unsplashEnabled => false;
 
   String? get unsplashAuthor => _sharedPreferences.getString(_unsplashAuthorKey);
 
   SettingsService(this._sharedPreferences);
+
+  Future<void> setLanguage(String value) async {
+    if (value != "system" && value != "es" && value != "en") {
+      throw ArgumentError.value(value, "value", "Unsupported language");
+    }
+    await _sharedPreferences.setString(_languageKey, value);
+    notifyListeners();
+  }
 
   Future<void> setUse24HourTimeFormat(bool value) async {
     await _sharedPreferences.setBool(_use24HourTimeFormatKey, value);

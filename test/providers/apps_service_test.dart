@@ -75,6 +75,7 @@ void main() {
       when(database.nextAppCategoryOrder(any)).thenAnswer((_) => Future.value(0));
       when(database.transaction(any)).thenAnswer((realInvocation) => realInvocation.positionalArguments[0]());
       when(database.wasCreated).thenReturn(true);
+      when(database.listCategoriesWithVisibleApps()).thenAnswer((_) => Future.value([CategoryWithApps(fakeCategory(name: "Apps"), [])]));
       AppsService(channel, database);
       await untilCalled(channel.addAppsChangedListener(any));
 
@@ -262,8 +263,7 @@ void main() {
 
     await appsService.addToCategory(fakeApp(packageName: "app.to.be.added"), category);
 
-    verify(database.insertAppsCategories(
-        [AppsCategoriesCompanion.insert(categoryId: category.id, appPackageName: "app.to.be.added", order: 1)]));
+    verify(database.moveAppToCategory("app.to.be.added", category.id));
     verify(database.listCategoriesWithVisibleApps());
   });
 

@@ -18,6 +18,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class FLauncherAboutDialog extends StatelessWidget {
   final PackageInfo packageInfo;
@@ -43,16 +44,14 @@ class FLauncherAboutDialog extends StatelessWidget {
             style: textStyle,
             children: [
               TextSpan(
-                text: "FLauncher Ami is a personal fork of FLauncher, an open-source launcher for Android TV. "
-                    "Opening an app can first stop other apps' background processes.\n"
-                    "Upstream source code available at ",
+                text: context.l10n.aboutDescription,
               ),
               TextSpan(text: "https://gitlab.com/flauncher/flauncher", style: underlined),
               TextSpan(text: ".\n\n"),
-              TextSpan(text: "Logo by Katie "),
+              TextSpan(text: context.l10n.logoBy),
               TextSpan(text: "@fureturoe", style: underlined),
               TextSpan(text: ", "),
-              TextSpan(text: "design by "),
+              TextSpan(text: context.l10n.designBy),
               TextSpan(text: "@FXCostanzo", style: underlined),
               TextSpan(text: "."),
             ],

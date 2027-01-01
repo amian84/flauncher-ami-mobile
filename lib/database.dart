@@ -201,6 +201,84 @@ class FLauncherDatabase extends _$FLauncherDatabase {
     return categoriesToApps.entries.map((entry) => CategoryWithApps(entry.key, entry.value)).toList();
   }
 
+  /// Ensures every app belongs to exactly one category, preferring custom categories over "Apps".
+  Future<void> normalizeCategories({bool createDefault = false}) => transaction(() async {
+        final allCategories = await (select(categories)
+              ..orderBy([(t) => OrderingTerm.asc(t.order), (t) => OrderingTerm.asc(t.id)]))
+            .get();
+        final defaults = allCategories.where((c) => c.name == "Apps").toList()
+          ..sort((a, b) => a.id.compareTo(b.id));
+        int? defaultId = defaults.isEmpty ? null : defaults.first.id;
+        final ranks = <int, int>{};
+        for (var i = 0; i < allCategories.length; i++) {
+          final category = allCategories[i];
+          ranks[category.id] = i + (category.id == defaultId ? allCategories.length : 0);
+        }
+
+        final memberships = await select(appsCategories).get();
+        final kept = <String, AppCategory>{};
+        Future<void> remove(AppCategory membership) =>
+            deleteAppCategory(membership.categoryId, membership.appPackageName);
+
+        for (final membership in memberships) {
+          final previous = kept[membership.appPackageName];
+          if (previous == null) {
+            kept[membership.appPackageName] = membership;
+          } else if (ranks[membership.categoryId]! < ranks[previous.categoryId]!) {
+            await remove(previous);
+            kept[membership.appPackageName] = membership;
+          } else {
+            await remove(membership);
+          }
+        }
+
+        final uncategorized = (await listApplications())
+            .where((app) => !kept.containsKey(app.packageName))
+            .toList();
+        if (defaultId == null && (createDefault || uncategorized.isNotEmpty)) {
+          var order = 0;
+          for (final category in allCategories) {
+            if (category.order >= order) order = category.order + 1;
+          }
+          defaultId = await into(categories).insert(CategoriesCompanion.insert(
+            name: "Apps",
+            order: order,
+            type: Value(CategoryType.grid),
+            columnsCount: Value(3),
+          ));
+        }
+        final targetId = defaultId;
+        if (uncategorized.isNotEmpty && targetId != null) {
+          var index = await nextAppCategoryOrder(targetId) ?? 0;
+          await insertAppsCategories([
+            for (final app in uncategorized)
+              AppsCategoriesCompanion.insert(
+                categoryId: targetId,
+                appPackageName: app.packageName,
+                order: index++,
+              ),
+          ]);
+        }
+      });
+
+  Future<void> moveAppToCategory(String packageName, int categoryId) => transaction(() async {
+        final existing = await (select(appsCategories)
+              ..where((t) => t.appPackageName.equals(packageName)))
+            .get();
+        final alreadyThere = existing.any((membership) => membership.categoryId == categoryId);
+        await (delete(appsCategories)
+              ..where((t) => t.appPackageName.equals(packageName) & t.categoryId.equals(categoryId).not()))
+            .go();
+        if (!alreadyThere) {
+          final index = await nextAppCategoryOrder(categoryId) ?? 0;
+          await into(appsCategories).insert(AppsCategoriesCompanion.insert(
+            categoryId: categoryId,
+            appPackageName: packageName,
+            order: index,
+          ));
+        }
+      });
+
   Future<int?> nextAppCategoryOrder(int categoryId) async {
     final query = selectOnly(appsCategories);
     final maxExpression = coalesce([appsCategories.order.max(), Constant(-1)]) + Constant(1);

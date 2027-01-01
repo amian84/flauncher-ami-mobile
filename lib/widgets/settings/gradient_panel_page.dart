@@ -21,6 +21,7 @@ import 'package:flauncher/providers/wallpaper_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class GradientPanelPage extends StatelessWidget {
   static const String routeName = "gradient_panel";
@@ -28,7 +29,7 @@ class GradientPanelPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          Text("Gradient", style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.gradient, style: Theme.of(context).textTheme.titleLarge),
           Divider(),
           Expanded(
             child: GridView.count(
@@ -70,7 +71,7 @@ class GradientPanelPage extends StatelessWidget {
                         color: Focus.of(context).hasFocus ? Colors.white : null,
                       ),
                   duration: Duration(milliseconds: 150),
-                  child: Text(fLauncherGradient.name, overflow: TextOverflow.ellipsis),
+                  child: Text(context.gradientName(fLauncherGradient.name), overflow: TextOverflow.ellipsis),
                 ),
               ),
             ],

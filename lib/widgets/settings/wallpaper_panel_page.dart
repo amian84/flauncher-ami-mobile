@@ -25,6 +25,7 @@ import 'package:flauncher/widgets/settings/unsplash_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:webview_flutter/webview_flutter.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class WallpaperPanelPage extends StatelessWidget {
   static const String routeName = "wallpaper_panel";
@@ -32,7 +33,7 @@ class WallpaperPanelPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          Text("Wallpaper", style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.wallpaper, style: Theme.of(context).textTheme.titleLarge),
           Divider(),
           if (context.read<SettingsService>().unsplashEnabled)
             TextButton(
@@ -52,7 +53,7 @@ class WallpaperPanelPage extends StatelessWidget {
               children: [
                 Icon(Icons.gradient),
                 Container(width: 8),
-                Text("Gradient", style: Theme.of(context).textTheme.bodyMedium),
+                Text(context.l10n.gradient, style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
             onPressed: () => Navigator.of(context).pushNamed(GradientPanelPage.routeName),
@@ -62,7 +63,7 @@ class WallpaperPanelPage extends StatelessWidget {
               children: [
                 Icon(Icons.insert_drive_file_outlined),
                 Container(width: 8),
-                Text("Custom", style: Theme.of(context).textTheme.bodyMedium),
+                Text(context.l10n.custom, style: Theme.of(context).textTheme.bodyMedium),
               ],
             ),
             onPressed: () async {
@@ -76,7 +77,7 @@ class WallpaperPanelPage extends StatelessWidget {
                       children: [
                         Icon(Icons.error_outline, color: Colors.red),
                         SizedBox(width: 8),
-                        Text("Please install a file explorer in order to pick an image.")
+                        Text(context.l10n.installFileExplorer)
                       ],
                     ),
                   ),
@@ -99,7 +100,7 @@ class WallpaperPanelPage extends StatelessWidget {
                     ),
                   ),
                   child: Text(
-                    "Photo by ${authorInfo["username"]} on Unsplash",
+                    context.l10n.photoBy(authorInfo["username"].toString()),
                     style: Theme.of(context).textTheme.bodySmall,
                   ),
                 );
