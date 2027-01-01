@@ -52,7 +52,7 @@ void main() {
     expect(find.text("Favorites"), findsNWidgets(2));
     expect(find.text("Alphabetical"), findsOneWidget);
     expect(find.text("Grid"), findsOneWidget);
-    expect(find.text("6"), findsOneWidget);
+    expect(find.text("3"), findsOneWidget);
   });
 
   testWidgets("'Edit name' opens AddCategoryDialog", (tester) async {
@@ -139,7 +139,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
 
-    verify(appsService.setCategoryColumnsCount(favoritesCategory, 7));
+    verify(appsService.setCategoryColumnsCount(favoritesCategory, 4));
   });
 
   testWidgets("'Row height' calls AppsService", (tester) async {

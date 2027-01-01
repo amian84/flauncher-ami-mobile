@@ -20,10 +20,7 @@ import 'dart:async';
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
-import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/providers/ticker_model.dart';
 import 'package:flauncher/widgets/application_info_panel.dart';
-import 'package:flauncher/widgets/color_helpers.dart';
 import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/foundation.dart' hide Category;
 import 'package:flutter/material.dart';
@@ -52,41 +49,9 @@ class AppCard extends StatefulWidget {
   _AppCardState createState() => _AppCardState();
 }
 
-class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
+class _AppCardState extends State<AppCard> {
   bool _moving = false;
   MemoryImage? _imageProvider;
-  late final AnimationController _animation = AnimationController(
-    vsync: Provider.of<TickerModel>(context, listen: false).tickerProvider ?? this,
-    duration: Duration(
-      milliseconds: 800,
-    ),
-  );
-  Color _lastBorderColor = Colors.white;
-
-  @override
-  void initState() {
-    super.initState();
-    _animation.addStatusListener((animationStatus) {
-      switch (animationStatus) {
-        case AnimationStatus.completed:
-          _animation.reverse();
-          break;
-        case AnimationStatus.dismissed:
-          _animation.forward();
-          break;
-        case AnimationStatus.forward:
-        case AnimationStatus.reverse:
-          // nothing to do
-          break;
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _animation.dispose();
-    super.dispose();
-  }
 
   ImageProvider _cachedMemoryImage(Uint8List bytes) {
     if (!listEquals(bytes, _imageProvider?.bytes)) {
@@ -99,106 +64,65 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) => FocusKeyboardListener(
         onPressed: (key) => _onPressed(context, key),
         onLongPress: (key) => _onLongPress(context, key),
-        builder: (context) => AspectRatio(
-          aspectRatio: 16 / 9,
-          child: AnimatedContainer(
-            duration: Duration(milliseconds: 200),
-            curve: Curves.easeInOut,
-            transformAlignment: Alignment.center,
-            transform: _scaleTransform(context),
-            child: Material(
-              borderRadius: BorderRadius.circular(8),
-              clipBehavior: Clip.antiAlias,
-              elevation: Focus.of(context).hasFocus ? 16 : 0,
-              shadowColor: Colors.black,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  InkWell(
-                    autofocus: widget.autofocus,
-                    focusColor: Colors.transparent,
-                    onTap: () => _onPressed(context, null),
-                    onLongPress: () => _onLongPress(context, null),
-                    child: widget.application.banner != null
-                        ? Ink.image(image: _cachedMemoryImage(widget.application.banner!), fit: BoxFit.cover)
-                        : Padding(
-                            padding: EdgeInsets.all(8),
-                            child: Row(
-                              children: [
-                                Expanded(
-                                  flex: 2,
-                                  child: Ink.image(
-                                    image: _cachedMemoryImage(widget.application.icon!),
-                                    height: double.infinity,
-                                  ),
-                                ),
-                                Flexible(
-                                  flex: 3,
-                                  child: Padding(
-                                    padding: EdgeInsets.only(left: 8),
-                                    child: Text(
-                                      widget.application.name,
-                                      style: Theme.of(context).textTheme.bodySmall,
-                                      overflow: TextOverflow.ellipsis,
-                                      maxLines: 3,
-                                    ),
-                                  ),
-                                ),
-                              ],
+        builder: (context) => AnimatedContainer(
+          duration: Duration(milliseconds: 200),
+          curve: Curves.easeInOut,
+          transformAlignment: Alignment.center,
+          transform: Matrix4.diagonal3Values(_moving ? 1.08 : 1.0, _moving ? 1.08 : 1.0, 1.0),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(16),
+            clipBehavior: Clip.antiAlias,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                InkWell(
+                  autofocus: widget.autofocus,
+                  borderRadius: BorderRadius.circular(16),
+                  focusColor: Colors.transparent,
+                  onTap: () => _onPressed(context, null),
+                  onLongPress: () => _onLongPress(context, null),
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+                    child: Column(
+                      children: [
+                        Expanded(
+                          child: Center(
+                            child: AspectRatio(
+                              aspectRatio: 1,
+                              child: _icon(),
                             ),
                           ),
-                  ),
-                  if (_moving) ..._arrows(),
-                  IgnorePointer(
-                    child: AnimatedOpacity(
-                      duration: Duration(milliseconds: 200),
-                      curve: Curves.easeInOut,
-                      opacity: Focus.of(context).hasFocus ? 0 : 0.10,
-                      child: Container(color: Colors.black),
+                        ),
+                        SizedBox(height: 6),
+                        Text(
+                          widget.application.name,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.bodyMedium!.copyWith(
+                            color: Colors.white,
+                            fontSize: 13,
+                            shadows: [Shadow(color: Colors.black87, offset: Offset(0, 1), blurRadius: 4)],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  Selector<SettingsService, bool>(
-                    selector: (_, settingsService) => settingsService.appHighlightAnimationEnabled,
-                    builder: (context, appHighlightAnimationEnabled, __) {
-                      if (appHighlightAnimationEnabled) {
-                        _animation.forward();
-                        return AnimatedBuilder(
-                          animation: _animation,
-                          builder: (context, child) => IgnorePointer(
-                            child: AnimatedContainer(
-                              duration: Duration(milliseconds: 200),
-                              curve: Curves.easeInOut,
-                              decoration: BoxDecoration(
-                                border: Focus.of(context).hasFocus
-                                    ? Border.all(
-                                        color: _lastBorderColor =
-                                            computeBorderColor(_animation.value, _lastBorderColor),
-                                        width: 3)
-                                    : null,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                            ),
-                          ),
-                        );
-                      }
-                      _animation.stop();
-                      return SizedBox();
-                    },
-                  ),
-                ],
-              ),
+                ),
+                if (_moving) ..._arrows(),
+              ],
             ),
           ),
         ),
       );
 
-  Matrix4 _scaleTransform(BuildContext context) {
-    final scale = _moving
-        ? 1.0
-        : Focus.of(context).hasFocus
-            ? 1.1
-            : 1.0;
-    return Matrix4.diagonal3Values(scale, scale, 1.0);
+  Widget _icon() {
+    final bytes = widget.application.icon ?? widget.application.banner;
+    if (bytes == null) {
+      return Icon(Icons.android, size: 48, color: Colors.white);
+    }
+    return Image(image: _cachedMemoryImage(bytes), fit: BoxFit.contain, filterQuality: FilterQuality.medium);
   }
 
   List<Widget> _arrows() => [
@@ -208,18 +132,29 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
         _arrow(Alignment.centerRight, Icons.keyboard_arrow_right),
       ];
 
+  AxisDirection _directionFor(IconData icon) {
+    if (icon == Icons.keyboard_arrow_left) return AxisDirection.left;
+    if (icon == Icons.keyboard_arrow_right) return AxisDirection.right;
+    if (icon == Icons.keyboard_arrow_up) return AxisDirection.up;
+    return AxisDirection.down;
+  }
+
   Widget _arrow(Alignment alignment, IconData icon) => Align(
         alignment: alignment,
-        child: Padding(
-          padding: EdgeInsets.all(4),
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: Theme.of(context).primaryColor.withOpacity(0.8),
-            ),
-            child: Icon(
-              icon,
-              size: 16,
+        child: GestureDetector(
+          onTap: () => widget.onMove(_directionFor(icon)),
+          child: Padding(
+            padding: EdgeInsets.all(2),
+            child: Container(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: Colors.blueAccent.withOpacity(0.9),
+              ),
+              child: Icon(
+                icon,
+                size: 26,
+                color: Colors.white,
+              ),
             ),
           ),
         ),
@@ -237,12 +172,12 @@ class _AppCardState extends State<AppCard> with SingleTickerProviderStateMixin {
         widget.onMove(AxisDirection.right);
       } else if (key == LogicalKeyboardKey.arrowDown) {
         widget.onMove(AxisDirection.down);
-      } else if (_validationKeys.contains(key)) {
+      } else if (key == null || _validationKeys.contains(key)) {
         setState(() => _moving = false);
         widget.onMoveEnd();
       }
       return KeyEventResult.handled;
-    } else if (_validationKeys.contains(key)) {
+    } else if (key == null || _validationKeys.contains(key)) {
       context.read<AppsService>().launchApp(widget.application);
       return KeyEventResult.handled;
     }

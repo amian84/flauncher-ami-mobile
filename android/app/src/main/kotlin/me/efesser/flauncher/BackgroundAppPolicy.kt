@@ -37,6 +37,14 @@ internal object BackgroundAppPolicy {
             "android",
             "com.android.systemui",
             "com.android.phone",
+            "com.android.server.telecom",
+            "com.android.incallui",
+            "com.android.permissioncontroller",
+            "com.google.android.permissioncontroller",
+            "com.android.providers.settings",
+            "com.miui.securitycenter",
+            "com.lbe.security.miui",
+            "com.miui.home",
     )
 
     fun shouldClose(packageName: String?, selfPackage: String, targetPackage: String): Boolean {

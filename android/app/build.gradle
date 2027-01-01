@@ -56,7 +56,7 @@ android {
     }
 
     defaultConfig {
-        applicationId "com.amian.flauncherami"
+        applicationId "com.amian.flauncherami.mobile"
         minSdkVersion 21
         targetSdkVersion 33
         versionCode flutterVersionCode.toInteger()

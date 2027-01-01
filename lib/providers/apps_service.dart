@@ -83,34 +83,13 @@ class AppsService extends ChangeNotifier {
       );
 
   Future<void> _initDefaultCategories() => _database.transaction(() async {
-        final tvApplications = _applications.where((element) => element.sideloaded == false);
-        final nonTvApplications = _applications.where((element) => element.sideloaded == true);
-        if (tvApplications.isNotEmpty) {
-          await addCategory("TV Applications", shouldNotifyListeners: false);
-          final tvAppsCategory =
-              _categoriesWithApps.map((e) => e.category).firstWhere((element) => element.name == "TV Applications");
-          await setCategoryType(
-            tvAppsCategory,
-            CategoryType.grid,
-            shouldNotifyListeners: false,
-          );
-          for (final app in tvApplications) {
-            await addToCategory(app, tvAppsCategory, shouldNotifyListeners: false);
-          }
-        }
-        if (nonTvApplications.isNotEmpty) {
-          await addCategory(
-            "Non-TV Applications",
-            shouldNotifyListeners: false,
-          );
-          final nonTvAppsCategory =
-              _categoriesWithApps.map((e) => e.category).firstWhere((element) => element.name == "Non-TV Applications");
-          for (final app in nonTvApplications) {
-            await addToCategory(
-              app,
-              nonTvAppsCategory,
-              shouldNotifyListeners: false,
-            );
+        if (_applications.isNotEmpty) {
+          await addCategory("Apps", shouldNotifyListeners: false);
+          final appsCategory = _categoriesWithApps.map((e) => e.category).firstWhere((element) => element.name == "Apps");
+          await setCategoryType(appsCategory, CategoryType.grid, shouldNotifyListeners: false);
+          await setCategoryColumnsCount(appsCategory, 3);
+          for (final app in _applications) {
+            await addToCategory(app, appsCategory, shouldNotifyListeners: false);
           }
         }
         _categoriesWithApps = await _database.listCategoriesWithVisibleApps();

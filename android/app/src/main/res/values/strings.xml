@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_lock_service_description">Detecta cuándo se abre una aplicación bloqueada por el control parental (Play Store, Ajustes) y pide la contraseña de los padres.</string>
+</resources>

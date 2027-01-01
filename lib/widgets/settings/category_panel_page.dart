@@ -108,10 +108,10 @@ class CategoryPanelPage extends StatelessWidget {
                           children: [
                             SizedBox(height: 4),
                             DropdownButton<int>(
-                              value: category.columnsCount,
+                              value: category.columnsCount >= 3 && category.columnsCount <= 5 ? category.columnsCount : 3,
                               isDense: true,
                               isExpanded: true,
-                              items: [for (int i = 5; i <= 10; i++) i]
+                              items: [for (int i = 3; i <= 5; i++) i]
                                   .map(
                                     (value) => DropdownMenuItem(
                                       value: value,

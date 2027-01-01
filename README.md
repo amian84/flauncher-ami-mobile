@@ -1,3 +1,40 @@
+# Ami Launcher Móvil
+
+Phone version of [FLauncher Ami](https://github.com/amian84/flauncher-ami), itself a fork of [FLauncher](https://gitlab.com/flauncher/flauncher). Licensed under GPL-3.0, like both of them.
+
+The application id is `com.amian.flauncherami.mobile` and the label is "Ami Launcher Móvil", so it can be installed next to the TV launcher (`com.amian.flauncherami`).
+
+## Phone layout
+
+- Locked to portrait and usable as the phone's home screen (HOME launcher).
+- Categories are stacked vertically and scroll vertically. Each category shows a grid of large icons with their names, 3 per row by default (3 to 5 configurable per category).
+- Tap an app to open it. Long-press an app to open, reorder, hide, move it to another category, see its app info or uninstall it. While reordering, tap the arrows around the icon.
+- Categories can be created, renamed, reordered and deleted, and apps can be moved between categories, from the launcher settings.
+- Background: solid color/gradient or a fixed image, as in FLauncher Ami.
+- Settings: tap the small gear at the top right, or long-press an empty area.
+- Opening an app first stops the other apps' background processes, as in FLauncher Ami, so only one app runs at a time. The launcher, the app being opened, keyboards and core system packages are left alone.
+
+## Parent lock
+
+Play Store (`com.android.vending`), Settings (`com.android.settings`) and the MIUI security/settings apps (`com.miui.securitycenter`, `com.xiaomi.misettings`) ask for a parent password. The list can be changed in Settings > Control parental.
+
+- There is no default password. The first time the launcher settings are opened, it offers to create one. Until a password exists, nothing is locked. The password is stored only as a salted PBKDF2-SHA256 hash in the app's private storage. Changing it requires the current one.
+- Once a password is set, the launcher settings ask for it.
+- The lock also applies when a locked app is opened from somewhere else (another app, a notification, a link, recent apps). This needs the accessibility service **Ami Launcher Móvil: bloqueo parental**: enable it in Android Settings > Accessibility. It shows a full-screen password screen on top of the locked app; Back or "Volver al inicio" returns to the home screen.
+- After the right password, that app stays unlocked until it leaves the foreground or for 5 minutes.
+- On MIUI, also allow autostart and disable battery optimization for the launcher (links in Control parental), otherwise the system may stop the accessibility service.
+
+## Build
+
+Flutter 3.7.5 and JDK 17:
+
+```shell
+flutter pub get
+flutter build apk --release
+```
+
+Without a release keystore the release APK is signed with the debug key.
+
 # FLauncher Ami
 
 Personal fork of [FLauncher](https://gitlab.com/flauncher/flauncher) (GPL-3.0). The application id is `com.amian.flauncherami` and the label is "FLauncher Ami", so it can be installed next to upstream FLauncher (`me.efesser.flauncher`).

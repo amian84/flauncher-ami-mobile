@@ -85,7 +85,7 @@ class FLauncherApp extends StatelessWidget {
             ...WidgetsApp.defaultActions,
             DirectionalFocusIntent: SoundFeedbackDirectionalFocusAction(context),
           },
-          title: 'FLauncher Ami',
+          title: 'Ami Launcher Móvil',
           theme: ThemeData(
             brightness: Brightness.dark,
             primarySwatch: _swatch,
@@ -114,9 +114,6 @@ class FLauncherApp extends StatelessWidget {
             builder: (context) => WillPopScope(
               onWillPop: () async {
                 final shouldPop = await shouldPopScope(context);
-                if (!shouldPop) {
-                  context.read<AppsService>().startAmbientMode();
-                }
                 return shouldPop;
               },
               child: Actions(actions: {BackIntent: BackAction(context, systemNavigator: true)}, child: FLauncher()),

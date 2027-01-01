@@ -63,6 +63,20 @@ class MainActivity : FlutterActivity() {
                 "isDefaultLauncher" -> result.success(isDefaultLauncher())
                 "checkForGetContentAvailability" -> result.success(checkForGetContentAvailability())
                 "startAmbientMode" -> result.success(startAmbientMode())
+                "parentLockStatus" -> result.success(parentLockStatus())
+                "setParentPassword" -> {
+                    val args = call.arguments as Map<*, *>
+                    result.success(setParentPassword(args["current"] as String?, args["new"] as String))
+                }
+                "verifyParentPassword" -> result.success(ParentLockStore(this).verify(call.arguments as String?))
+                "setLockedPackages" -> {
+                    val packages = (call.arguments as List<*>).map { it.toString() }.toSet()
+                    ParentLockStore(this).setLockedPackages(packages)
+                    result.success(true)
+                }
+                "openAccessibilitySettings" -> result.success(openSystemScreen(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)))
+                "openBatterySettings" -> result.success(requestIgnoreBatteryOptimizations())
+                "openAutostartSettings" -> result.success(openAutostartSettings())
                 else -> throw IllegalArgumentException()
             }
         }
@@ -114,19 +128,22 @@ class MainActivity : FlutterActivity() {
     }
 
     private fun getApplications(): List<Map<String, Serializable?>> {
-        val tvActivitiesInfo = queryIntentActivities(false)
-        val nonTvActivitiesInfo = queryIntentActivities(true)
-                .filter { nonTvActivityInfo -> !tvActivitiesInfo.any { tvActivityInfo -> tvActivityInfo.packageName == nonTvActivityInfo.packageName } }
-        return tvActivitiesInfo.map { buildAppMap(it, false) } + nonTvActivitiesInfo.map { buildAppMap(it, true) }
+        val phoneActivitiesInfo = queryIntentActivities(true)
+        val tvOnlyActivitiesInfo = queryIntentActivities(false)
+                .filter { tvActivityInfo -> !phoneActivitiesInfo.any { phoneActivityInfo -> phoneActivityInfo.packageName == tvActivityInfo.packageName } }
+        return (phoneActivitiesInfo + tvOnlyActivitiesInfo)
+                .filter { it.packageName != packageName }
+                .map { buildAppMap(it, false) }
     }
 
     private fun getApplication(packageName: String): Map<String, Serializable?>? {
-        return packageManager.getLeanbackLaunchIntentForPackage(packageName)
+        if (packageName == this.packageName) return null
+        return packageManager.getLaunchIntentForPackage(packageName)
             ?.resolveActivityInfo(packageManager, 0)
             ?.let { buildAppMap(it, false) }
-            ?: return packageManager.getLaunchIntentForPackage(packageName)
+            ?: return packageManager.getLeanbackLaunchIntentForPackage(packageName)
                 ?.resolveActivityInfo(packageManager, 0)
-                ?.let { buildAppMap(it, true) }
+                ?.let { buildAppMap(it, false) }
     }
 
     private fun applicationExists(packageName: String) = try {
@@ -156,9 +173,17 @@ class MainActivity : FlutterActivity() {
             "sideloaded" to sideloaded,
     )
 
-    private fun launchApp(packageName: String) = try {
-        val intent = packageManager.getLeanbackLaunchIntentForPackage(packageName)
-                ?: packageManager.getLaunchIntentForPackage(packageName)
+    private fun launchApp(packageName: String): Boolean {
+        return try {
+        if (ParentLockStore(this).isLocked(packageName) && !LockGrace.allows(packageName)) {
+            startActivity(Intent(this, LockActivity::class.java)
+                    .putExtra(LockActivity.EXTRA_PACKAGE, packageName)
+                    .putExtra(LockActivity.EXTRA_LAUNCH_AFTER_UNLOCK, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS))
+            return true
+        }
+        val intent = packageManager.getLaunchIntentForPackage(packageName)
+                ?: packageManager.getLeanbackLaunchIntentForPackage(packageName)
         if (intent != null && closeOtherAppsBeforeLaunch()) {
             try {
                 closeOtherBackgroundApps(packageName)
@@ -168,8 +193,9 @@ class MainActivity : FlutterActivity() {
         }
         startActivity(intent)
         true
-    } catch (e: Exception) {
-        false
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun closeOtherAppsBeforeLaunch(): Boolean {
@@ -189,11 +215,21 @@ class MainActivity : FlutterActivity() {
         }
     }
 
-    private fun openSettings() = try {
+    private fun openSettings(): Boolean {
+        return try {
+        if (ParentLockStore(this).isLocked("com.android.settings") && !LockGrace.allows("com.android.settings")) {
+            startActivity(Intent(this, LockActivity::class.java)
+                    .putExtra(LockActivity.EXTRA_PACKAGE, "com.android.settings")
+                    .putExtra(LockActivity.EXTRA_LAUNCH_AFTER_UNLOCK, true)
+                    .putExtra(LockActivity.EXTRA_SYSTEM_SETTINGS, true)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS))
+            return true
+        }
         startActivity(Intent(Settings.ACTION_SETTINGS))
         true
-    } catch (e: Exception) {
-        false
+        } catch (e: Exception) {
+            false
+        }
     }
 
     private fun openAppInfo(packageName: String) = try {
@@ -255,4 +291,69 @@ class MainActivity : FlutterActivity() {
         bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
         return stream.toByteArray()
     }
+}
+
+// Parent lock helpers for the phone launcher.
+private fun MainActivity.parentLockStatus(): Map<String, Any?> {
+    val store = ParentLockStore(this)
+    val enabledServices = Settings.Secure.getString(contentResolver, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES) ?: ""
+    val component = "$packageName/${AppLockAccessibilityService::class.java.name}"
+    val accessibilityEnabled = enabledServices.split(':').any { it.equals(component, ignoreCase = true) }
+    val powerManager = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
+    val ignoringBattery = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) powerManager.isIgnoringBatteryOptimizations(packageName) else true
+    val apps = packageManager.queryIntentActivities(Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)
+        .map { it.activityInfo.packageName to it.loadLabel(packageManager).toString() }
+        .filter { it.first != packageName }
+        .distinctBy { it.first }
+        .toMutableList()
+    for (candidate in ParentLockStore.DEFAULT_LOCKED_PACKAGES + store.lockedPackages()) {
+        if (apps.none { it.first == candidate }) {
+            val label = try {
+                packageManager.getApplicationLabel(packageManager.getApplicationInfo(candidate, 0)).toString()
+            } catch (e: Exception) {
+                null
+            }
+            if (label != null) apps.add(candidate to label)
+        }
+    }
+    return mapOf(
+        "hasPassword" to store.hasPassword(),
+        "accessibilityEnabled" to accessibilityEnabled,
+        "ignoringBatteryOptimizations" to ignoringBattery,
+        "lockedPackages" to store.lockedPackages().toList(),
+        "apps" to apps.sortedBy { it.second.lowercase() }.map { mapOf("packageName" to it.first, "name" to it.second) },
+    )
+}
+
+private fun MainActivity.setParentPassword(current: String?, newPassword: String): Boolean {
+    val store = ParentLockStore(this)
+    if (newPassword.length < 4) return false
+    if (store.hasPassword() && !store.verify(current)) return false
+    store.setPassword(newPassword)
+    return true
+}
+
+private fun MainActivity.openSystemScreen(intent: Intent): Boolean = try {
+    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    true
+} catch (e: Exception) {
+    false
+}
+
+private fun MainActivity.requestIgnoreBatteryOptimizations(): Boolean = try {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+        startActivity(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+                .setData(android.net.Uri.parse("package:$packageName")))
+        true
+    } else {
+        false
+    }
+} catch (e: Exception) {
+    openSystemScreen(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
+}
+
+private fun MainActivity.openAutostartSettings(): Boolean {
+    val miui = Intent().setClassName("com.miui.securitycenter", "com.miui.permcenter.autostart.AutoStartManagementActivity")
+    if (openSystemScreen(miui)) return true
+    return openSystemScreen(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData(android.net.Uri.fromParts("package", packageName, null)))
 }

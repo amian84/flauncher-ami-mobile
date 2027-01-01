@@ -23,9 +23,12 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/app_card.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
-import 'package:flauncher/widgets/settings/settings_panel.dart';
+import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+
+/// Phone grids show 3 to 5 columns. TV defaults (6 or more) fall back to 3 large icons.
+int phoneColumns(int columnsCount) => columnsCount >= 3 && columnsCount <= 5 ? columnsCount : 3;
 
 class AppsGrid extends StatelessWidget {
   final Category category;
@@ -119,8 +122,8 @@ class AppsGrid extends StatelessWidget {
   }
 
   SliverGridDelegate _buildSliverGridDelegate() => SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: category.columnsCount,
-        childAspectRatio: 16 / 9,
+        crossAxisCount: phoneColumns(category.columnsCount),
+        childAspectRatio: 0.78,
         mainAxisSpacing: 16,
         crossAxisSpacing: 16,
       );
@@ -141,10 +144,7 @@ class AppsGrid extends StatelessWidget {
                     clipBehavior: Clip.antiAlias,
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
                     child: InkWell(
-                      onTap: () => showDialog(
-                        context: context,
-                        builder: (_) => SettingsPanel(initialRoute: CategoriesPanelPage.routeName),
-                      ),
+                      onTap: () => openLauncherSettings(context, initialRoute: CategoriesPanelPage.routeName),
                       child: Padding(
                         padding: EdgeInsets.all(8),
                         child: Center(

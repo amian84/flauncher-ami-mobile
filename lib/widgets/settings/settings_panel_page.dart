@@ -21,6 +21,7 @@ import 'package:flauncher/providers/settings_service.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/applications_panel_page.dart';
 import 'package:flauncher/widgets/settings/categories_panel_page.dart';
+import 'package:flauncher/widgets/settings/parent_lock_panel_page.dart';
 import 'package:flauncher/widgets/settings/flauncher_about_dialog.dart';
 import 'package:flauncher/widgets/settings/wallpaper_panel_page.dart';
 import 'package:flutter/material.dart';
@@ -70,6 +71,16 @@ class SettingsPanelPage extends StatelessWidget {
                 ),
                 onPressed: () => Navigator.of(context).pushNamed(WallpaperPanelPage.routeName),
               ),
+              TextButton(
+                child: Row(
+                  children: [
+                    Icon(Icons.lock_outline),
+                    Container(width: 8),
+                    Text("Control parental", style: Theme.of(context).textTheme.bodyMedium),
+                  ],
+                ),
+                onPressed: () => Navigator.of(context).pushNamed(ParentLockPanelPage.routeName),
+              ),
               Divider(),
               TextButton(
                 child: Row(
@@ -111,7 +122,7 @@ class SettingsPanelPage extends StatelessWidget {
                   children: [
                     Icon(Icons.info_outline),
                     Container(width: 8),
-                    Text("About FLauncher Ami", style: Theme.of(context).textTheme.bodyMedium),
+                    Text("About Ami Launcher Móvil", style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
                 onPressed: () => showDialog(

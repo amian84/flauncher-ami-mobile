@@ -84,9 +84,9 @@ void main() {
 
     expect(find.text("Applications"), findsOneWidget);
     expect(find.text("Favorites"), findsOneWidget);
-    expect(find.byType(AppsGrid), findsOneWidget);
+    expect(find.byType(AppsGrid), findsNWidgets(2));
     expect(find.byKey(Key("${applicationsCategory.id}-me.efesser.flauncher.2")), findsOneWidget);
-    expect(find.byType(CategoryRow), findsOneWidget);
+    expect(find.byType(CategoryRow), findsNothing);
     expect(find.byKey(Key("${favoritesCategory.id}-me.efesser.flauncher.1")), findsOneWidget);
     expect(tester.widget(find.byKey(Key("background"))), isA<Container>());
   });
@@ -110,8 +110,8 @@ void main() {
 
     expect(find.text("Applications"), findsOneWidget);
     expect(find.text("Favorites"), findsOneWidget);
-    expect(find.byType(CategoryRow), findsOneWidget);
-    expect(find.byType(AppsGrid), findsOneWidget);
+    expect(find.byType(CategoryRow), findsNothing);
+    expect(find.byType(AppsGrid), findsNWidgets(2));
     expect(find.text("This category is empty."), findsNWidgets(2));
   });
 
