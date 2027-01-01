@@ -188,7 +188,12 @@ class CategoryPanelPage extends StatelessWidget {
     final categoryName =
         await showDialog<String>(context: context, builder: (_) => AddCategoryDialog(initialValue: context.categoryName(category)));
     if (categoryName != null) {
-      await context.read<AppsService>().renameCategory(category, categoryName);
+      // Keep the stored default name so its displayed label continues to follow the selected language.
+      final newName = category.name == "Apps" && context.mounted &&
+              (categoryName == "Apps" || categoryName == context.categoryName(category))
+          ? "Apps"
+          : categoryName;
+      await context.read<AppsService>().renameCategory(category, newName);
     }
   }
 }

@@ -135,12 +135,6 @@ abstract class AppLocalizations {
   /// **'Must not be empty'**
   String get mustNotBeEmpty;
 
-  /// No description provided for @addTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Add to...'**
-  String get addTo;
-
   /// No description provided for @open.
   ///
   /// In en, this message translates to:
@@ -740,6 +734,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Photo by {author} on Unsplash'**
   String photoBy(String author);
+
+  /// No description provided for @moveTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to...'**
+  String get moveTo;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

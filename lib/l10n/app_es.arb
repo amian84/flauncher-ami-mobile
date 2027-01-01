@@ -7,7 +7,6 @@
   "addCategory": "Añadir categoría",
   "name": "Nombre",
   "mustNotBeEmpty": "No puede estar vacío",
-  "addTo": "Añadir a...",
   "open": "Abrir",
   "reorder": "Reordenar",
   "unhide": "Mostrar",
@@ -107,5 +106,6 @@
   "aboutDescription": "Ami Launcher Móvil se basa en FLauncher Ami, una versión personal de FLauncher, un lanzador de código abierto para Android TV. Al abrir una aplicación se pueden detener antes otros procesos en segundo plano.\nCódigo fuente original disponible en ",
   "removeFrom": "Quitar de {category}",
   "unlockTimeSummary": "{seconds} segundos desde que se introduce la contraseña.",
-  "photoBy": "Foto de {author} en Unsplash"
+  "photoBy": "Foto de {author} en Unsplash",
+  "moveTo": "Mover a..."
 }

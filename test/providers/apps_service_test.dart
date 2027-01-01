@@ -263,8 +263,7 @@ void main() {
 
     await appsService.addToCategory(fakeApp(packageName: "app.to.be.added"), category);
 
-    verify(database.insertAppsCategories(
-        [AppsCategoriesCompanion.insert(categoryId: category.id, appPackageName: "app.to.be.added", order: 1)]));
+    verify(database.moveAppToCategory("app.to.be.added", category.id));
     verify(database.listCategoriesWithVisibleApps());
   });
 

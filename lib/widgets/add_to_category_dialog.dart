@@ -34,7 +34,7 @@ class AddToCategoryDialog extends StatelessWidget {
             .map((categoryWithApps) => categoryWithApps.category)
             .toList(),
         builder: (context, categories, _) => SimpleDialog(
-          title: Text(context.l10n.addTo),
+          title: Text(context.l10n.moveTo),
           contentPadding: EdgeInsets.all(16),
           children: categories
               .map(

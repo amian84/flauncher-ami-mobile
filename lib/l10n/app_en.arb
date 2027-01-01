@@ -7,7 +7,6 @@
   "addCategory": "Add Category",
   "name": "Name",
   "mustNotBeEmpty": "Must not be empty",
-  "addTo": "Add to...",
   "open": "Open",
   "reorder": "Reorder",
   "unhide": "Unhide",
@@ -128,5 +127,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "moveTo": "Move to..."
 }

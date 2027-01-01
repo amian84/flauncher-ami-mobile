@@ -26,9 +26,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mustNotBeEmpty => 'Must not be empty';
 
   @override
-  String get addTo => 'Add to...';
-
-  @override
   String get open => 'Open';
 
   @override
@@ -333,4 +330,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String photoBy(String author) {
     return 'Photo by $author on Unsplash';
   }
+
+  @override
+  String get moveTo => 'Move to...';
 }

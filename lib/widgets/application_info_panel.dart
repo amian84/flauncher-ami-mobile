@@ -104,7 +104,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                 Navigator.of(context).pop(ApplicationInfoPanelResult.none);
               },
             ),
-            if (category != null)
+            if (category != null && category!.name != "Apps")
               TextButton(
                 child: Row(
                   children: [

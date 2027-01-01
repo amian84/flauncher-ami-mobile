@@ -14,6 +14,8 @@ The application id is `com.amian.flauncherami.mobile` and the label is "Ami Laun
 - Settings: tap the small gear at the top right, or long-press an empty area.
 - Opening an app first stops the other apps' background processes, as in FLauncher Ami, so only one app runs at a time. The launcher, the app being opened, keyboards and core system packages are left alone.
 
+- Each app belongs to exactly one category. Newly installed apps and apps without a category go into the default "Apps" category (shown as "Aplicaciones" in Spanish). Adding an app to another category moves it there. Removing an app from a custom category or deleting that category returns its apps to the default category.
+
 ## Language
 
 Settings > Language / Idioma offers Sistema, Español and English. The choice applies immediately, is saved and also applies to the parent lock screen. By default the launcher follows the system language and uses Spanish when the system language is neither English nor Spanish.
