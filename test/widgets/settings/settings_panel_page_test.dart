@@ -49,6 +49,7 @@ void main() {
     when(appsService.categoriesWithApps).thenReturn([]);
     when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -66,6 +67,7 @@ void main() {
     when(appsService.categoriesWithApps).thenReturn([]);
     when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -84,6 +86,7 @@ void main() {
     when(appsService.categoriesWithApps).thenReturn([]);
     when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -103,6 +106,7 @@ void main() {
     when(appsService.categoriesWithApps).thenReturn([]);
     when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -124,6 +128,7 @@ void main() {
     when(appsService.categoriesWithApps).thenReturn([]);
     when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
 
@@ -146,6 +151,7 @@ void main() {
     when(appsService.categoriesWithApps).thenReturn([]);
     when(appsService.applications).thenReturn([]);
     when(settingsService.use24HourTimeFormat).thenReturn(false);
+    when(settingsService.language).thenReturn("system");
     when(settingsService.appHighlightAnimationEnabled).thenReturn(true);
     when(settingsService.closeOtherAppsBeforeLaunch).thenReturn(true);
     PackageInfoPlatform.instance = _MockPackageInfoPlatform();

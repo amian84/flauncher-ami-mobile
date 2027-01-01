@@ -23,6 +23,7 @@ import 'package:flauncher/widgets/focus_keyboard_listener.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class UnsplashPanelPage extends StatelessWidget {
   static const String routeName = "unsplash_panel";
@@ -38,8 +39,8 @@ class UnsplashPanelPage extends StatelessWidget {
               type: MaterialType.transparency,
               child: TabBar(
                 tabs: [
-                  Tab(child: Row(children: [Icon(Icons.sync), SizedBox(width: 8), Text("Random")])),
-                  Tab(child: Row(children: [Icon(Icons.search), SizedBox(width: 8), Text("Search")])),
+                  Tab(child: Row(children: [Icon(Icons.sync), SizedBox(width: 8), Text(context.l10n.random)])),
+                  Tab(child: Row(children: [Icon(Icons.search), SizedBox(width: 8), Text(context.l10n.search)])),
                 ],
               ),
             ),
@@ -109,7 +110,7 @@ class _RandomTabState extends State<_RandomTab> {
                           width: 32,
                         ),
                         SizedBox(width: 8),
-                        Flexible(child: Text(text, overflow: TextOverflow.ellipsis))
+                        Flexible(child: Text(context.wallpaperTopic(text), overflow: TextOverflow.ellipsis))
                       ],
                     ),
                   ),
@@ -153,7 +154,7 @@ class _SearchTabState extends State<_SearchTab> {
                 return KeyEventResult.ignored;
               },
               builder: (context) => TextField(
-                decoration: InputDecoration(labelText: "Search", isDense: true),
+                decoration: InputDecoration(labelText: context.l10n.search, isDense: true),
                 keyboardType: TextInputType.text,
                 onSubmitted: (value) async {
                   if (enabled) {

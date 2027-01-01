@@ -20,6 +20,7 @@ import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class AddToCategoryDialog extends StatelessWidget {
   final App application;
@@ -33,7 +34,7 @@ class AddToCategoryDialog extends StatelessWidget {
             .map((categoryWithApps) => categoryWithApps.category)
             .toList(),
         builder: (context, categories, _) => SimpleDialog(
-          title: Text("Add to..."),
+          title: Text(context.l10n.addTo),
           contentPadding: EdgeInsets.all(16),
           children: categories
               .map(
@@ -44,7 +45,7 @@ class AddToCategoryDialog extends StatelessWidget {
                       await context.read<AppsService>().addToCategory(application, category);
                       Navigator.of(context).pop();
                     },
-                    title: Text(category.name),
+                    title: Text(context.categoryName(category)),
                   ),
                 ),
               )

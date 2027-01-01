@@ -14,6 +14,10 @@ The application id is `com.amian.flauncherami.mobile` and the label is "Ami Laun
 - Settings: tap the small gear at the top right, or long-press an empty area.
 - Opening an app first stops the other apps' background processes, as in FLauncher Ami, so only one app runs at a time. The launcher, the app being opened, keyboards and core system packages are left alone.
 
+## Language
+
+Settings > Language / Idioma offers Sistema, Español and English. The choice applies immediately, is saved and also applies to the parent lock screen. By default the launcher follows the system language and uses Spanish when the system language is neither English nor Spanish.
+
 ## Parent lock
 
 Play Store (`com.android.vending`), Settings (`com.android.settings`) and the MIUI security/settings apps (`com.miui.securitycenter`, `com.xiaomi.misettings`) ask for a parent password. The list can be changed in Settings > Control parental.

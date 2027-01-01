@@ -26,6 +26,7 @@ import 'package:flauncher/widgets/settings/categories_panel_page.dart';
 import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 /// Phone grids show 3 to 5 columns. TV defaults (6 or more) fall back to 3 large icons.
 int phoneColumns(int columnsCount) => columnsCount >= 3 && columnsCount <= 5 ? columnsCount : 3;
@@ -47,7 +48,7 @@ class AppsGrid extends StatelessWidget {
           Padding(
             padding: EdgeInsets.only(left: 16),
             child: Text(
-              category.name,
+              context.categoryName(category),
               style: Theme.of(context)
                   .textTheme
                   .titleLarge!
@@ -149,7 +150,7 @@ class AppsGrid extends StatelessWidget {
                         padding: EdgeInsets.all(8),
                         child: Center(
                           child: Text(
-                            "This category is empty.",
+                            context.l10n.emptyCategory,
                             textAlign: TextAlign.center,
                           ),
                         ),

@@ -21,6 +21,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/add_category_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class CategoryPanelPage extends StatelessWidget {
   static const String routeName = "category_panel";
@@ -37,12 +38,12 @@ class CategoryPanelPage extends StatelessWidget {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Text(category.name, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+                    Text(context.categoryName(category), style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
                     Divider(),
                     _listTile(
                       context,
-                      Text("Name"),
-                      Text(category.name),
+                      Text(context.l10n.name),
+                      Text(context.categoryName(category)),
                       trailing: IconButton(
                         constraints: BoxConstraints(),
                         splashRadius: 20,
@@ -52,7 +53,7 @@ class CategoryPanelPage extends StatelessWidget {
                     ),
                     _listTile(
                       context,
-                      Text("Sort"),
+                      Text(context.l10n.sort),
                       Column(
                         children: [
                           SizedBox(height: 4),
@@ -64,11 +65,11 @@ class CategoryPanelPage extends StatelessWidget {
                             items: [
                               DropdownMenuItem(
                                 value: CategorySort.alphabetical,
-                                child: Text("Alphabetical", style: Theme.of(context).textTheme.bodySmall),
+                                child: Text(context.l10n.alphabetical, style: Theme.of(context).textTheme.bodySmall),
                               ),
                               DropdownMenuItem(
                                 value: CategorySort.manual,
-                                child: Text("Manual", style: Theme.of(context).textTheme.bodySmall),
+                                child: Text(context.l10n.manual, style: Theme.of(context).textTheme.bodySmall),
                               ),
                             ],
                           ),
@@ -77,7 +78,7 @@ class CategoryPanelPage extends StatelessWidget {
                     ),
                     _listTile(
                       context,
-                      Text("Type"),
+                      Text(context.l10n.type),
                       Column(
                         children: [
                           SizedBox(height: 4),
@@ -89,11 +90,11 @@ class CategoryPanelPage extends StatelessWidget {
                             items: [
                               DropdownMenuItem(
                                 value: CategoryType.row,
-                                child: Text("Row", style: Theme.of(context).textTheme.bodySmall),
+                                child: Text(context.l10n.row, style: Theme.of(context).textTheme.bodySmall),
                               ),
                               DropdownMenuItem(
                                 value: CategoryType.grid,
-                                child: Text("Grid", style: Theme.of(context).textTheme.bodySmall),
+                                child: Text(context.l10n.grid, style: Theme.of(context).textTheme.bodySmall),
                               ),
                             ],
                           ),
@@ -103,7 +104,7 @@ class CategoryPanelPage extends StatelessWidget {
                     if (category.type == CategoryType.grid)
                       _listTile(
                         context,
-                        Text("Columns count"),
+                        Text(context.l10n.columnsCount),
                         Column(
                           children: [
                             SizedBox(height: 4),
@@ -128,7 +129,7 @@ class CategoryPanelPage extends StatelessWidget {
                     if (category.type == CategoryType.row)
                       _listTile(
                         context,
-                        Text("Row height"),
+                        Text(context.l10n.rowHeight),
                         Column(
                           children: [
                             SizedBox(height: 4),
@@ -154,7 +155,7 @@ class CategoryPanelPage extends StatelessWidget {
                       padding: EdgeInsets.symmetric(horizontal: 16),
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.red[400]),
-                        child: Text("Delete"),
+                        child: Text(context.l10n.delete),
                         onPressed: () async {
                           await context.read<AppsService>().deleteCategory(category);
                           Navigator.of(context).pop();
@@ -185,7 +186,7 @@ class CategoryPanelPage extends StatelessWidget {
 
   Future<void> _renameCategory(BuildContext context, Category category) async {
     final categoryName =
-        await showDialog<String>(context: context, builder: (_) => AddCategoryDialog(initialValue: category.name));
+        await showDialog<String>(context: context, builder: (_) => AddCategoryDialog(initialValue: context.categoryName(category)));
     if (categoryName != null) {
       await context.read<AppsService>().renameCategory(category, categoryName);
     }

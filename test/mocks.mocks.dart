@@ -813,6 +813,20 @@ class MockSettingsService extends _i1.Mock implements _i10.SettingsService {
         returnValue: false,
       ) as bool);
   @override
+  String get language => (super.noSuchMethod(
+        Invocation.getter(#language),
+        returnValue: '',
+      ) as String);
+  @override
+  _i8.Future<void> setLanguage(String? value) => (super.noSuchMethod(
+        Invocation.method(
+          #setLanguage,
+          [value],
+        ),
+        returnValue: _i8.Future<void>.value(),
+        returnValueForMissingStub: _i8.Future<void>.value(),
+      ) as _i8.Future<void>);
+  @override
   bool get unsplashEnabled => (super.noSuchMethod(
         Invocation.getter(#unsplashEnabled),
         returnValue: false,

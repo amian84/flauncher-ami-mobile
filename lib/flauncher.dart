@@ -27,6 +27,7 @@ import 'package:flauncher/widgets/apps_grid.dart';
 import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class FLauncher extends StatelessWidget {
   @override
@@ -74,7 +75,7 @@ class FLauncher extends StatelessWidget {
         toolbarHeight: 44,
         actions: [
           IconButton(
-            tooltip: "Settings",
+            tooltip: context.l10n.settings,
             icon: Icon(Icons.settings_outlined, color: Colors.white70),
             onPressed: () => openLauncherSettings(context),
           ),
@@ -98,7 +99,7 @@ class FLauncher extends StatelessWidget {
           children: [
             CircularProgressIndicator(),
             SizedBox(height: 16),
-            Text("Loading...", style: Theme.of(context).textTheme.titleLarge),
+            Text(context.l10n.loading, style: Theme.of(context).textTheme.titleLarge),
           ],
         ),
       );

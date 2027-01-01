@@ -11,6 +11,7 @@
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 const _channel = MethodChannel('me.efesser.flauncher/method');
 
@@ -122,23 +123,23 @@ class _VerifyPasswordDialogState extends State<_VerifyPasswordDialog> {
     if (ok) {
       Navigator.of(context).pop(true);
     } else {
-      setState(() => _error = 'Contraseña incorrecta');
+      setState(() => _error = context.l10n.wrongPassword);
     }
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text('Contraseña de padres'),
+        title: Text(context.l10n.parentPassword),
         content: TextField(
           controller: _controller,
           obscureText: true,
           autofocus: true,
-          decoration: InputDecoration(labelText: 'Contraseña', errorText: _error),
+          decoration: InputDecoration(labelText: context.l10n.password, errorText: _error),
           onSubmitted: (_) => _submit(),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text('Cancelar')),
-          TextButton(onPressed: _submit, child: Text('Entrar')),
+          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(context.l10n.cancel)),
+          TextButton(onPressed: _submit, child: Text(context.l10n.enter)),
         ],
       );
 }
@@ -157,11 +158,11 @@ class _CreatePasswordDialogState extends State<_CreatePasswordDialog> {
 
   Future<void> _save() async {
     if (_first.text.length < 4) {
-      setState(() => _error = 'Usa al menos 4 caracteres');
+      setState(() => _error = context.l10n.passwordMinLength);
       return;
     }
     if (_first.text != _second.text) {
-      setState(() => _error = 'Las contraseñas no coinciden');
+      setState(() => _error = context.l10n.passwordsMismatch);
       return;
     }
     final ok = await ParentLock.setPassword(newPassword: _first.text);
@@ -169,33 +170,33 @@ class _CreatePasswordDialogState extends State<_CreatePasswordDialog> {
     if (ok) {
       Navigator.of(context).pop('created');
     } else {
-      setState(() => _error = 'No se pudo guardar');
+      setState(() => _error = context.l10n.couldNotSave);
     }
   }
 
   @override
   Widget build(BuildContext context) => AlertDialog(
-        title: Text('Crea la contraseña de padres'),
+        title: Text(context.l10n.createParentPassword),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text('Protege los ajustes del launcher, Play Store y Ajustes del sistema.'),
+            Text(context.l10n.parentPasswordPurpose),
             TextField(
               controller: _first,
               obscureText: true,
               autofocus: true,
-              decoration: InputDecoration(labelText: 'Nueva contraseña'),
+              decoration: InputDecoration(labelText: context.l10n.newPassword),
             ),
             TextField(
               controller: _second,
               obscureText: true,
-              decoration: InputDecoration(labelText: 'Repite la contraseña', errorText: _error),
+              decoration: InputDecoration(labelText: context.l10n.repeatPassword, errorText: _error),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop('skip'), child: Text('Ahora no')),
-          TextButton(onPressed: _save, child: Text('Guardar')),
+          TextButton(onPressed: () => Navigator.of(context).pop('skip'), child: Text(context.l10n.notNow)),
+          TextButton(onPressed: _save, child: Text(context.l10n.save)),
         ],
       );
 }

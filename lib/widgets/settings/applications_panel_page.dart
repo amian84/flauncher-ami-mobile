@@ -23,6 +23,7 @@ import 'package:flauncher/widgets/application_info_panel.dart';
 import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class ApplicationsPanelPage extends StatefulWidget {
   static const String routeName = "applications_panel";
@@ -32,14 +33,14 @@ class ApplicationsPanelPage extends StatefulWidget {
 }
 
 class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
-  String _title = "TV Applications";
+  int _selectedTab = 0;
 
   @override
   Widget build(BuildContext context) => DefaultTabController(
         length: 3,
         child: Column(
           children: [
-            Text(_title, style: Theme.of(context).textTheme.titleLarge),
+            Text([context.l10n.tvApplications, context.l10n.nonTvApplications, context.l10n.hiddenApplications][_selectedTab], style: Theme.of(context).textTheme.titleLarge),
             Divider(),
             Material(
               type: MaterialType.transparency,
@@ -47,13 +48,13 @@ class _ApplicationsPanelPageState extends State<ApplicationsPanelPage> {
                 onTap: (index) {
                   switch (index) {
                     case 0:
-                      setState(() => {_title = "TV Applications"});
+                      setState(() => {_selectedTab = 0});
                       break;
                     case 1:
-                      setState(() => {_title = "Non-TV Applications"});
+                      setState(() => {_selectedTab = 1});
                       break;
                     case 2:
-                      setState(() => {_title = "Hidden Applications"});
+                      setState(() => {_selectedTab = 2});
                       break;
                     default:
                       throw ArgumentError.value(index, "index");

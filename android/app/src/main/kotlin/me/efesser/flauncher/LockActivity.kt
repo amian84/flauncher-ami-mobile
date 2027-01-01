@@ -59,20 +59,20 @@ class LockActivity : Activity() {
             setPadding(dp(32), dp(32), dp(32), dp(32))
         }
         val title = TextView(this).apply {
-            text = "🔒 Zona de padres"
+            text = LauncherLanguage.getString(this@LockActivity, R.string.lock_title)
             textSize = 26f
             setTextColor(Color.WHITE)
             gravity = Gravity.CENTER
         }
         val subtitle = TextView(this).apply {
-            text = "Esta aplicación está bloqueada. Escribe la contraseña de los padres."
+            text = LauncherLanguage.getString(this@LockActivity, R.string.lock_subtitle)
             textSize = 16f
             setTextColor(Color.parseColor("#CCFFFFFF"))
             gravity = Gravity.CENTER
             setPadding(0, dp(12), 0, dp(20))
         }
         val input = EditText(this).apply {
-            hint = "Contraseña"
+            hint = LauncherLanguage.getString(this@LockActivity, R.string.lock_password)
             setHintTextColor(Color.parseColor("#88FFFFFF"))
             setTextColor(Color.WHITE)
             textSize = 20f
@@ -86,8 +86,8 @@ class LockActivity : Activity() {
             gravity = Gravity.CENTER
             setPadding(0, dp(8), 0, dp(8))
         }
-        val unlock = Button(this).apply { text = "Desbloquear" }
-        val home = Button(this).apply { text = "Volver al inicio" }
+        val unlock = Button(this).apply { text = LauncherLanguage.getString(this@LockActivity, R.string.lock_unlock) }
+        val home = Button(this).apply { text = LauncherLanguage.getString(this@LockActivity, R.string.lock_home) }
 
         val tryUnlock = {
             if (store.verify(input.text?.toString())) {
@@ -98,7 +98,7 @@ class LockActivity : Activity() {
                 }
                 finish()
             } else {
-                error.text = "Contraseña incorrecta"
+                error.text = LauncherLanguage.getString(this@LockActivity, R.string.lock_wrong_password)
                 input.text?.clear()
             }
         }

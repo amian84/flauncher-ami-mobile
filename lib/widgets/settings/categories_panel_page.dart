@@ -23,6 +23,7 @@ import 'package:flauncher/widgets/ensure_visible.dart';
 import 'package:flauncher/widgets/settings/category_panel_page.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class CategoriesPanelPage extends StatelessWidget {
   static const String routeName = "categories_panel";
@@ -30,7 +31,7 @@ class CategoriesPanelPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
         children: [
-          Text("Categories", style: Theme.of(context).textTheme.titleLarge),
+          Text(context.l10n.categories, style: Theme.of(context).textTheme.titleLarge),
           Divider(),
           Selector<AppsService, List<CategoryWithApps>>(
             selector: (_, appsService) => appsService.categoriesWithApps,
@@ -44,7 +45,7 @@ class CategoriesPanelPage extends StatelessWidget {
           ),
           TextButton.icon(
             icon: Icon(Icons.add),
-            label: Text("Add Category"),
+            label: Text(context.l10n.addCategory),
             onPressed: () async {
               final categoryName = await showDialog<String>(context: context, builder: (_) => AddCategoryDialog());
               if (categoryName != null) {
@@ -64,7 +65,7 @@ class CategoriesPanelPage extends StatelessWidget {
             alignment: 0.5,
             child: ListTile(
               dense: true,
-              title: Text(categories[index].category.name, style: Theme.of(context).textTheme.bodyMedium),
+              title: Text(context.categoryName(categories[index].category), style: Theme.of(context).textTheme.bodyMedium),
               trailing: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [

@@ -21,6 +21,7 @@ import 'package:flauncher/providers/apps_service.dart';
 import 'package:flauncher/widgets/right_panel_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class ApplicationInfoPanel extends StatelessWidget {
   final Category? category;
@@ -57,7 +58,7 @@ class ApplicationInfoPanel extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
             Text(
-              "v${application.version}",
+              "v${application.version == "(unknown)" ? context.l10n.unknownVersion : application.version}",
               style: Theme.of(context).textTheme.bodySmall,
               overflow: TextOverflow.ellipsis,
             ),
@@ -67,7 +68,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                 children: [
                   Icon(Icons.open_in_new),
                   Container(width: 8),
-                  Text("Open", style: Theme.of(context).textTheme.bodyMedium),
+                  Text(context.l10n.open, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
               onPressed: () async {
@@ -81,7 +82,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                   children: [
                     Icon(Icons.open_with),
                     Container(width: 8),
-                    Text("Reorder", style: Theme.of(context).textTheme.bodyMedium),
+                    Text(context.l10n.reorder, style: Theme.of(context).textTheme.bodyMedium),
                   ],
                 ),
                 onPressed: () => Navigator.of(context).pop(ApplicationInfoPanelResult.reorderApp),
@@ -91,7 +92,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                 children: [
                   Icon(application.hidden ? Icons.visibility : Icons.visibility_off_outlined),
                   Container(width: 8),
-                  Text(application.hidden ? "Unhide" : "Hide", style: Theme.of(context).textTheme.bodyMedium),
+                  Text(application.hidden ? context.l10n.unhide : context.l10n.hide, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
               onPressed: () async {
@@ -111,7 +112,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                     Container(width: 8),
                     Flexible(
                       child: Text(
-                        "Remove from ${category!.name}",
+                        context.l10n.removeFrom(context.categoryName(category!)),
                         style: Theme.of(context).textTheme.bodyMedium,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
@@ -130,7 +131,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                 children: [
                   Icon(Icons.info_outlined),
                   Container(width: 8),
-                  Text("App info", style: Theme.of(context).textTheme.bodyMedium),
+                  Text(context.l10n.appInfo, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
               onPressed: () => context.read<AppsService>().openAppInfo(application),
@@ -140,7 +141,7 @@ class ApplicationInfoPanel extends StatelessWidget {
                 children: [
                   Icon(Icons.delete_outlined),
                   Container(width: 8),
-                  Text("Uninstall", style: Theme.of(context).textTheme.bodyMedium),
+                  Text(context.l10n.uninstall, style: Theme.of(context).textTheme.bodyMedium),
                 ],
               ),
               onPressed: () async {

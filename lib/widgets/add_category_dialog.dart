@@ -17,6 +17,7 @@
  */
 
 import 'package:flutter/material.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class AddCategoryDialog extends StatelessWidget {
   final String? initialValue;
@@ -29,13 +30,13 @@ class AddCategoryDialog extends StatelessWidget {
   Widget build(BuildContext context) => SimpleDialog(
         insetPadding: EdgeInsets.only(bottom: 120),
         contentPadding: EdgeInsets.all(24),
-        title: Text(initialValue != null ? "Rename Category" : "Add Category"),
+        title: Text(initialValue != null ? context.l10n.renameCategory : context.l10n.addCategory),
         children: [
           TextFormField(
             autofocus: true,
             initialValue: initialValue,
-            decoration: InputDecoration(labelText: "Name"),
-            validator: (value) => value!.trim().isEmpty ? "Must not be empty" : null,
+            decoration: InputDecoration(labelText: context.l10n.name),
+            validator: (value) => value!.trim().isEmpty ? context.l10n.mustNotBeEmpty : null,
             autovalidateMode: AutovalidateMode.always,
             keyboardType: TextInputType.text,
             textCapitalization: TextCapitalization.sentences,

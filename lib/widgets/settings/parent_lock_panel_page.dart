@@ -11,6 +11,7 @@
 import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flauncher/l10n/localization.dart';
 
 class ParentLockPanelPage extends StatefulWidget {
   static const String routeName = "parent_lock_panel";
@@ -54,25 +55,25 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text("Control parental", style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
+          Text(context.l10n.parentalControl, style: Theme.of(context).textTheme.titleLarge, textAlign: TextAlign.center),
           Divider(),
           ListTile(
             dense: true,
             leading: Icon(status.hasPassword ? Icons.lock_outline : Icons.lock_open),
-            title: Text(status.hasPassword ? "Contraseña configurada" : "Sin contraseña"),
+            title: Text(status.hasPassword ? context.l10n.passwordConfigured : context.l10n.noPassword),
             subtitle: Text(status.hasPassword
-                ? "Play Store, Ajustes y estos ajustes piden la contraseña."
-                : "Crea una contraseña para activar el bloqueo."),
+                ? context.l10n.passwordRequiredInfo
+                : context.l10n.createPasswordToEnable),
             trailing: Icon(Icons.edit),
             onTap: () => _changePassword(status.hasPassword),
           ),
           ListTile(
             dense: true,
             leading: Icon(Icons.timer_outlined),
-            title: Text("Tiempo de desbloqueo (segundos)"),
+            title: Text(context.l10n.unlockTime),
             subtitle: Text(status.unlockSeconds == 0
-                ? "0 segundos: pide la contraseña cada vez que se abre la aplicación."
-                : "${status.unlockSeconds} segundos desde que se introduce la contraseña."),
+                ? context.l10n.unlockEveryTime
+                : context.l10n.unlockTimeSummary(status.unlockSeconds)),
             trailing: Icon(Icons.edit),
             onTap: () => _changeUnlockSeconds(status.unlockSeconds),
           ),
@@ -83,37 +84,37 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
               status.accessibilityEnabled ? Icons.check_circle_outline : Icons.warning_amber_outlined,
               color: status.accessibilityEnabled ? Colors.greenAccent : Colors.orangeAccent,
             ),
-            title: Text("Bloqueo al abrir apps"),
+            title: Text(context.l10n.lockWhenOpening),
             subtitle: Text(status.accessibilityEnabled
-                ? "Servicio de accesibilidad activo."
-                : "Activa 'Ami Launcher Móvil: bloqueo parental' en Accesibilidad para bloquear Play Store y Ajustes aunque se abran desde otra app."),
+                ? context.l10n.accessibilityActive
+                : context.l10n.accessibilityHint),
             onTap: () => ParentLock.openAccessibilitySettings(),
           ),
           ListTile(
             dense: true,
             leading: Icon(Icons.battery_saver_outlined),
-            title: Text("Sin optimización de batería"),
+            title: Text(context.l10n.noBatteryOptimization),
             subtitle: Text(status.ignoringBatteryOptimizations
-                ? "La batería no limita el launcher."
-                : "Permite que el launcher no se cierre por ahorro de batería."),
+                ? context.l10n.batteryNotLimiting
+                : context.l10n.batteryHint),
             onTap: () => ParentLock.openBatterySettings(),
           ),
           ListTile(
             dense: true,
             leading: Icon(Icons.play_circle_outline),
-            title: Text("Inicio automático (MIUI)"),
-            subtitle: Text("Activa el inicio automático para que el bloqueo siga funcionando."),
+            title: Text(context.l10n.autostart),
+            subtitle: Text(context.l10n.autostartHint),
             onTap: () => ParentLock.openAutostartSettings(),
           ),
           Divider(),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-            child: Text("Aplicaciones bloqueadas", style: Theme.of(context).textTheme.titleMedium),
+            child: Text(context.l10n.lockedApplications, style: Theme.of(context).textTheme.titleMedium),
           ),
           if (!status.hasPassword)
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Text("El bloqueo empieza cuando haya una contraseña.", style: Theme.of(context).textTheme.bodySmall),
+              child: Text(context.l10n.lockStartsWithPassword, style: Theme.of(context).textTheme.bodySmall),
             ),
           ...status.apps.map((app) {
             final packageName = app['packageName']!;
@@ -150,27 +151,27 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
             final seconds = ParentLock.parseUnlockSeconds(controller.text);
             if (seconds == null) {
               setDialogState(
-                  () => error = "Introduce un número entero entre 0 y 86400");
+                  () => error = dialogContext.l10n.invalidUnlockTime);
               return;
             }
             final ok = await ParentLock.setUnlockSeconds(seconds);
             if (!dialogContext.mounted) return;
             if (!ok) {
-              setDialogState(() => error = "No se pudo guardar");
+              setDialogState(() => error = dialogContext.l10n.couldNotSave);
               return;
             }
             Navigator.of(dialogContext).pop();
           }
 
           return AlertDialog(
-            title: Text("Tiempo de desbloqueo (segundos)"),
+            title: Text(dialogContext.l10n.unlockTime),
             content: SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                      "Cada aplicación queda desbloqueada durante los segundos indicados desde que se introduce la contraseña, aunque salgas de ella. Con 0 se pide la contraseña cada vez que se abre."),
+                      dialogContext.l10n.unlockTimeExplanation),
                   TextField(
                     controller: controller,
                     autofocus: true,
@@ -178,7 +179,7 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
                     inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     maxLength: 5,
                     decoration: InputDecoration(
-                        labelText: "Segundos (0-86400)", errorText: error),
+                        labelText: dialogContext.l10n.secondsRange, errorText: error),
                     onSubmitted: (_) => save(),
                   ),
                 ],
@@ -187,8 +188,8 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
             actions: [
               TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
-                  child: Text("Cancelar")),
-              TextButton(onPressed: save, child: Text("Guardar")),
+                  child: Text(dialogContext.l10n.cancel)),
+              TextButton(onPressed: save, child: Text(dialogContext.l10n.save)),
             ],
           );
         },
@@ -206,7 +207,7 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: Text(hasPassword ? "Cambiar contraseña" : "Crear contraseña"),
+          title: Text(hasPassword ? dialogContext.l10n.changePassword : dialogContext.l10n.createPassword),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -214,36 +215,36 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
                 TextField(
                   controller: current,
                   obscureText: true,
-                  decoration: InputDecoration(labelText: "Contraseña actual"),
+                  decoration: InputDecoration(labelText: dialogContext.l10n.currentPassword),
                 ),
               TextField(
                 controller: first,
                 obscureText: true,
-                decoration: InputDecoration(labelText: "Nueva contraseña"),
+                decoration: InputDecoration(labelText: dialogContext.l10n.newPassword),
               ),
               TextField(
                 controller: second,
                 obscureText: true,
-                decoration: InputDecoration(labelText: "Repite la contraseña", errorText: error),
+                decoration: InputDecoration(labelText: dialogContext.l10n.repeatPassword, errorText: error),
               ),
             ],
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text("Cancelar")),
+            TextButton(onPressed: () => Navigator.of(dialogContext).pop(), child: Text(dialogContext.l10n.cancel)),
             TextButton(
-              child: Text("Guardar"),
+              child: Text(dialogContext.l10n.save),
               onPressed: () async {
                 if (first.text.length < 4) {
-                  setDialogState(() => error = "Usa al menos 4 caracteres");
+                  setDialogState(() => error = dialogContext.l10n.passwordMinLength);
                   return;
                 }
                 if (first.text != second.text) {
-                  setDialogState(() => error = "Las contraseñas no coinciden");
+                  setDialogState(() => error = dialogContext.l10n.passwordsMismatch);
                   return;
                 }
                 final ok = await ParentLock.setPassword(current: hasPassword ? current.text : null, newPassword: first.text);
                 if (!ok) {
-                  setDialogState(() => error = "Contraseña actual incorrecta");
+                  setDialogState(() => error = dialogContext.l10n.wrongCurrentPassword);
                   return;
                 }
                 Navigator.of(dialogContext).pop();
