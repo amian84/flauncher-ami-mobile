@@ -29,6 +29,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:flauncher/l10n/localization.dart';
+import 'package:flauncher/widgets/home_button_listener.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'database.dart';
@@ -130,7 +131,7 @@ class FLauncherApp extends StatelessWidget {
                 final shouldPop = await shouldPopScope(context);
                 return shouldPop;
               },
-              child: Actions(actions: {BackIntent: BackAction(context, systemNavigator: true)}, child: FLauncher()),
+              child: Actions(actions: {BackIntent: BackAction(context, systemNavigator: true)}, child: HomeButtonListener(child: FLauncher())),
             ),
           ),
           ),

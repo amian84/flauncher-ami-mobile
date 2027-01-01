@@ -18,6 +18,7 @@
 
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
+import 'package:flauncher/widgets/home_button_listener.dart';
 import 'package:flauncher/widgets/right_panel_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -73,7 +74,9 @@ class ApplicationInfoPanel extends StatelessWidget {
               ),
               onPressed: () async {
                 await context.read<AppsService>().launchApp(application);
-                Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                if (!isDismissedRoute(context)) {
+                  Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                }
               },
             ),
             if (category?.sort == CategorySort.manual)
@@ -101,7 +104,9 @@ class ApplicationInfoPanel extends StatelessWidget {
                 } else {
                   await context.read<AppsService>().hideApplication(application);
                 }
-                Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                if (!isDismissedRoute(context)) {
+                  Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                }
               },
             ),
             if (category != null && category!.name != "Apps")
@@ -122,7 +127,9 @@ class ApplicationInfoPanel extends StatelessWidget {
                 ),
                 onPressed: () async {
                   await context.read<AppsService>().removeFromCategory(application, category!);
-                  Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                  if (!isDismissedRoute(context)) {
+                    Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                  }
                 },
               ),
             Divider(),
@@ -146,7 +153,9 @@ class ApplicationInfoPanel extends StatelessWidget {
               ),
               onPressed: () async {
                 await context.read<AppsService>().uninstallApp(application);
-                Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                if (!isDismissedRoute(context)) {
+                  Navigator.of(context).pop(ApplicationInfoPanelResult.none);
+                }
               },
             ),
           ],

@@ -8,6 +8,7 @@
  * (at your option) any later version.
  */
 
+import 'package:flauncher/widgets/home_button_listener.dart';
 import 'package:flauncher/widgets/settings/settings_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -82,6 +83,7 @@ class ParentLock {
 
 /// Opens the launcher settings, asking for the parent password first (or offering to create it).
 Future<void> openLauncherSettings(BuildContext context, {String? initialRoute}) async {
+  final generation = HomeButtonListener.generation;
   ParentLockStatus status;
   try {
     status = await ParentLock.status();
@@ -94,7 +96,7 @@ Future<void> openLauncherSettings(BuildContext context, {String? initialRoute}) 
       apps: [],
     );
   }
-  if (!context.mounted) return;
+  if (!context.mounted || generation != HomeButtonListener.generation) return;
   bool allowed;
   if (status.hasPassword) {
     allowed = await showDialog<bool>(context: context, builder: (_) => const _VerifyPasswordDialog()) ?? false;
@@ -102,7 +104,7 @@ Future<void> openLauncherSettings(BuildContext context, {String? initialRoute}) 
     final result = await showDialog<String>(context: context, builder: (_) => const _CreatePasswordDialog());
     allowed = result != null;
   }
-  if (!allowed || !context.mounted) return;
+  if (!allowed || !context.mounted || generation != HomeButtonListener.generation) return;
   await showDialog(context: context, builder: (_) => SettingsPanel(initialRoute: initialRoute));
 }
 
@@ -119,7 +121,7 @@ class _VerifyPasswordDialogState extends State<_VerifyPasswordDialog> {
 
   Future<void> _submit() async {
     final ok = await ParentLock.verify(_controller.text);
-    if (!mounted) return;
+    if (!mounted || isDismissedRoute(context)) return;
     if (ok) {
       Navigator.of(context).pop(true);
     } else {
@@ -166,7 +168,7 @@ class _CreatePasswordDialogState extends State<_CreatePasswordDialog> {
       return;
     }
     final ok = await ParentLock.setPassword(newPassword: _first.text);
-    if (!mounted) return;
+    if (!mounted || isDismissedRoute(context)) return;
     if (ok) {
       Navigator.of(context).pop('created');
     } else {

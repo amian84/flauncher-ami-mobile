@@ -49,9 +49,11 @@ private const val CLOSE_OTHER_APPS_PREFERENCE = "flutter.close_other_apps_before
 
 class MainActivity : FlutterActivity() {
     val launcherAppsCallbacks = ArrayList<LauncherApps.Callback>()
+    private var homeChannel: MethodChannel? = null
 
     override fun configureFlutterEngine(@NonNull flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        homeChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "me.efesser.flauncher/home")
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, METHOD_CHANNEL).setMethodCallHandler { call, result ->
             when (call.method) {
                 "getApplications" -> result.success(getApplications())
@@ -131,7 +133,16 @@ class MainActivity : FlutterActivity() {
         })
     }
 
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
+            homeChannel?.invokeMethod("homePressed", null)
+        }
+    }
+
     override fun onDestroy() {
+        homeChannel = null
         val launcherApps = getSystemService(LAUNCHER_APPS_SERVICE) as LauncherApps
         launcherAppsCallbacks.forEach(launcherApps::unregisterCallback)
         super.onDestroy()

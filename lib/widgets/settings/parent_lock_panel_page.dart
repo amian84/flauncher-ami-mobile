@@ -8,6 +8,7 @@
  * (at your option) any later version.
  */
 
+import 'package:flauncher/widgets/home_button_listener.dart';
 import 'package:flauncher/widgets/parent_lock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -155,7 +156,7 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
               return;
             }
             final ok = await ParentLock.setUnlockSeconds(seconds);
-            if (!dialogContext.mounted) return;
+            if (isDismissedRoute(dialogContext)) return;
             if (!ok) {
               setDialogState(() => error = dialogContext.l10n.couldNotSave);
               return;
@@ -243,6 +244,7 @@ class _ParentLockPanelPageState extends State<ParentLockPanelPage> with WidgetsB
                   return;
                 }
                 final ok = await ParentLock.setPassword(current: hasPassword ? current.text : null, newPassword: first.text);
+                if (isDismissedRoute(dialogContext)) return;
                 if (!ok) {
                   setDialogState(() => error = dialogContext.l10n.wrongCurrentPassword);
                   return;

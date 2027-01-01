@@ -19,6 +19,7 @@
 import 'package:flauncher/database.dart';
 import 'package:flauncher/providers/apps_service.dart';
 import 'package:flutter/material.dart';
+import 'package:flauncher/widgets/home_button_listener.dart';
 import 'package:provider/provider.dart';
 import 'package:flauncher/l10n/localization.dart';
 
@@ -43,7 +44,7 @@ class AddToCategoryDialog extends StatelessWidget {
                   child: ListTile(
                     onTap: () async {
                       await context.read<AppsService>().addToCategory(application, category);
-                      Navigator.of(context).pop();
+                      if (!isDismissedRoute(context)) Navigator.of(context).pop();
                     },
                     title: Text(context.categoryName(category)),
                   ),
